@@ -65,6 +65,10 @@ test("stuck filter combines with the selected statuses", async ({ page }) => {
 
   const statusesButton = page.getByRole("button", { name: /^Statuses/ });
   await statusesButton.click();
+  const fullyFunctionalStatus = page.getByRole("checkbox", { name: "Fully Functional" });
+  await expect(fullyFunctionalStatus).toBeVisible();
+  await expect(fullyFunctionalStatus).toBeChecked();
+  await fullyFunctionalStatus.uncheck();
   await page.getByRole("checkbox", { name: "Not Started" }).uncheck();
   await page.getByRole("checkbox", { name: "Ready To Donate" }).uncheck();
   await expect(statusesButton).toContainText("1");

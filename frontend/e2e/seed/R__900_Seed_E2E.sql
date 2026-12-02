@@ -43,6 +43,7 @@ VALUES
     (1001, '2026-01-15', 750, 101, 301),
     (1002, '2025-11-10', 300, 101, 301),
     (1003, '2025-12-01', 250, 101, 301),
+    (1004, '2026-01-20', 400, 101, 301),
     (1101, '2026-02-01', 45, 101, 301),
     (1102, '2026-02-02', 70, 101, NULL),
     (1201, '2026-03-01', 25, 101, 301)
@@ -55,7 +56,8 @@ INSERT INTO Device (
 VALUES
     (1001, 2, 'Laptop 13', 2024, 'Ryzen 7 7840U', 16, 2, 512, 2, 'In Progress', NULL, NULL, 1),
     (1002, 1, 'OptiPlex 7090', 2022, 'Core i5', 8, 1, 256, 1, 'Donated', 302, '2026-02-15', 2),
-    (1003, 3, 'ThinkCentre M90q', 2023, 'Core i5', 8, 1, 256, 1, 'Not Started', NULL, NULL, NULL)
+    (1003, 3, 'ThinkCentre M90q', 2023, 'Core i5', 8, 1, 256, 1, 'Not Started', NULL, NULL, NULL),
+    (1004, 3, 'Fully Functional M920', 2023, 'Core i5', 8, 1, 256, 1, 'Fully Functional', NULL, NULL, 2)
 ON CONFLICT DO NOTHING;
 
 INSERT INTO Laptop (ID, Includes_Charger)
@@ -63,7 +65,7 @@ VALUES (1001, 'Included')
 ON CONFLICT DO NOTHING;
 
 INSERT INTO Desktop (ID, HasWifi)
-VALUES (1002, TRUE), (1003, TRUE)
+VALUES (1002, TRUE), (1003, TRUE), (1004, TRUE)
 ON CONFLICT DO NOTHING;
 
 UPDATE Asset_Change_Log
