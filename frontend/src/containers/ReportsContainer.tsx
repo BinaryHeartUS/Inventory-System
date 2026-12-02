@@ -51,6 +51,7 @@ export default function ReportsContainer() {
       totalDevices: 0,
       notStarted: 0,
       inProgress: 0,
+      fullyFunctional: 0,
       readyToDonate: 0,
       donated: 0,
       scrapped: 0,
@@ -61,6 +62,7 @@ export default function ReportsContainer() {
       acc.totalDevices += r.totalDevices;
       acc.notStarted += r.notStarted;
       acc.inProgress += r.inProgress;
+      acc.fullyFunctional += r.fullyFunctional;
       acc.readyToDonate += r.readyToDonate;
       acc.donated += r.donated;
       acc.scrapped += r.scrapped;
@@ -70,14 +72,16 @@ export default function ReportsContainer() {
     return acc;
   }, [summary, selectedChapterId]);
 
-  const pipeline = stats.notStarted + stats.inProgress;
+  const pipeline = stats.notStarted + stats.inProgress + stats.fullyFunctional;
   const ready = stats.readyToDonate;
   const donated = stats.donated;
   const scrapped = stats.scrapped;
-  const nonScrapped = stats.notStarted + stats.inProgress + stats.readyToDonate + stats.donated;
+  const nonScrapped =
+    stats.notStarted + stats.inProgress + stats.fullyFunctional + stats.readyToDonate + stats.donated;
   const completion = nonScrapped > 0 ? Math.round((donated / nonScrapped) * 100) : 0;
 
-  const pipelineCount = stats.notStarted + stats.inProgress + stats.readyToDonate;
+  const pipelineCount =
+    stats.notStarted + stats.inProgress + stats.fullyFunctional + stats.readyToDonate;
   const valuationCount = stats.totalDevices + stats.partsCount + stats.toolsCount;
 
   const chapterSlug = slugify(selectedChapter === "All" ? "all-chapters" : selectedChapterName);

@@ -33,6 +33,7 @@ export default function DashboardView({
   const {
     notStartedCount,
     inProgressCount,
+    fullyFunctionalCount,
     readyToDonateCount,
     donatedCount,
     desktopCount,
@@ -78,7 +79,7 @@ export default function DashboardView({
         <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-4">
           Pipeline
         </p>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
           {[
             {
               label: "Not Started",
@@ -95,6 +96,14 @@ export default function DashboardView({
               bg: "bg-amber-50",
               text: "text-amber-700",
               dot: "bg-amber-400",
+            },
+            {
+              label: "Fully Functional",
+              status: "Fully Functional" as const,
+              count: fullyFunctionalCount,
+              bg: "bg-indigo-50",
+              text: "text-indigo-700",
+              dot: "bg-indigo-500",
             },
             {
               label: "Ready to Donate",

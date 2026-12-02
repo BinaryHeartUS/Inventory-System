@@ -30,6 +30,11 @@ export const STATUS_CONFIG: Record<
     badge: "bg-amber-50   text-amber-700",
     badgeDark: "bg-amber-500/25   text-amber-200",
   },
+  "Fully Functional": {
+    dot: "bg-indigo-500",
+    badge: "bg-indigo-50   text-indigo-700",
+    badgeDark: "bg-indigo-500/25   text-indigo-200",
+  },
   "Ready To Donate": {
     dot: "bg-green-500",
     badge: "bg-green-50   text-green-700",
