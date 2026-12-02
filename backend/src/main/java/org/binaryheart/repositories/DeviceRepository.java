@@ -155,9 +155,8 @@ public class DeviceRepository {
 				summaries.add(new ChapterInventorySummary(rs.getInt("chapter_id"), rs.getString("chapter_name"),
 					rs.getInt("desktop_count"), rs.getInt("laptop_count"), rs.getInt("tablet_count"),
 					rs.getInt("not_started"), rs.getInt("in_progress"), rs.getInt("fully_functional"),
-					rs.getInt("ready_to_donate"),
-					rs.getInt("donated"), rs.getInt("scrapped"), rs.getInt("total_devices"), rs.getInt("parts_count"),
-					rs.getInt("tools_count")));
+					rs.getInt("ready_to_donate"), rs.getInt("donated"), rs.getInt("scrapped"),
+					rs.getInt("total_devices"), rs.getInt("parts_count"), rs.getInt("tools_count")));
 			}
 			return summaries;
 		}

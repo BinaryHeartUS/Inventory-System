@@ -77,7 +77,11 @@ export default function ReportsContainer() {
   const donated = stats.donated;
   const scrapped = stats.scrapped;
   const nonScrapped =
-    stats.notStarted + stats.inProgress + stats.fullyFunctional + stats.readyToDonate + stats.donated;
+    stats.notStarted +
+    stats.inProgress +
+    stats.fullyFunctional +
+    stats.readyToDonate +
+    stats.donated;
   const completion = nonScrapped > 0 ? Math.round((donated / nonScrapped) * 100) : 0;
 
   const pipelineCount =

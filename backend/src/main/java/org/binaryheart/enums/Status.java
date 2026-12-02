@@ -2,8 +2,7 @@ package org.binaryheart.enums;
 
 public enum Status {
 	NOT_STARTED("Not Started"), IN_PROGRESS("In Progress"), FULLY_FUNCTIONAL("Fully Functional"), READY_TO_DONATE(
-		"Ready To Donate"), DONATED(
-		"Donated"), SOLD("Sold"), SCRAPPED("Scrapped"), UNKNOWN("Unknown");
+		"Ready To Donate"), DONATED("Donated"), SOLD("Sold"), SCRAPPED("Scrapped"), UNKNOWN("Unknown");
 
 	private final String databaseValue;
 
