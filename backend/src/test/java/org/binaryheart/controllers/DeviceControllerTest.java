@@ -110,6 +110,25 @@ class DeviceControllerTest {
 		verify(service, chapters, authorization, context);
 	}
 
+	@Test
+	void deviceCountAcceptsFullyFunctionalStatus() throws Exception {
+		DeviceService service = mock(DeviceService.class);
+		ChapterService chapters = mock(ChapterService.class);
+		AuthorizationService authorization = mock(AuthorizationService.class);
+		Context context = mock(Context.class);
+		expect(context.pathParam("type")).andReturn("desktop");
+		expect(context.queryParam("status")).andReturn("fully-functional").times(2);
+		expect(context.queryParam("chapters")).andReturn(null);
+		expect(context.<List<Integer>>attribute("chapterIds")).andReturn(List.of(1));
+		expect(service.getDeviceCount("desktop", "fully-functional", List.of(), List.of(1))).andReturn(3);
+		expectJson(context, 200, 3);
+		replay(service, chapters, authorization, context);
+
+		new DeviceController(service, chapters, authorization).getDeviceCount(context);
+
+		verify(service, chapters, authorization, context);
+	}
+
 	@ParameterizedTest
 	@MethodSource("invalidMonths")
 	void monthlyStatsRejectInvalidMonths(String raw, String message) {
@@ -225,7 +244,7 @@ class DeviceControllerTest {
 		ChapterService chapters = mock(ChapterService.class);
 		AuthorizationService authorization = mock(AuthorizationService.class);
 		Context context = chapterStatsContext();
-		DashboardCountsResponse dashboard = new DashboardCountsResponse(1, 2, 3, 4, 5, 6, 7, 8, 9);
+		DashboardCountsResponse dashboard = new DashboardCountsResponse(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
 		expect(service.getDashboardCounts(List.of(2), List.of(2))).andReturn(dashboard);
 		expectJson(context, 200, dashboard);
 		replay(service, chapters, authorization, context);

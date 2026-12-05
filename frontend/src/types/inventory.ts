@@ -57,6 +57,7 @@ export type LoginResponse = Required<
 export type DeviceStatus =
   | "Not Started"
   | "In Progress"
+  | "Fully Functional"
   | "Ready To Donate"
   | "Donated"
   | "Sold"

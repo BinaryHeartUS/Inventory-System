@@ -20,7 +20,7 @@ test("dashboard shows seeded chapter inventory", async ({ page }) => {
   await expect(page.getByText("Pipeline", { exact: true })).toBeVisible();
   await expect(page.getByText("Device Types", { exact: true })).toBeVisible();
   await expect(page.getByText(TEST_CHAPTER.name, { exact: true })).toBeVisible();
-  await expect(page.getByText("2 total", { exact: true })).toBeVisible();
+  await expect(page.getByText("3 total", { exact: true })).toBeVisible();
   const stuckCard = page.getByRole("button", { name: /Stuck Devices/ });
   await expect(stuckCard.getByText("1", { exact: true })).toBeVisible();
   await expect(
@@ -41,6 +41,17 @@ test("dashboard pipeline metrics open chapter-filtered device lists", async ({ p
 
   await expect(page).toHaveURL(/\/devices$/);
   await expect(page.getByText("OptiPlex 7090", { exact: true })).toBeVisible();
+});
+
+test("fully functional status opens its chapter-filtered device list", async ({ page }) => {
+  await selectTestChapter(page);
+  const fullyFunctionalCard = page.getByRole("button", { name: /Fully Functional/ });
+  await expect(fullyFunctionalCard.getByText("1", { exact: true })).toBeVisible();
+  await fullyFunctionalCard.click();
+
+  await expect(page).toHaveURL(/\/devices$/);
+  await expect(page.getByText("Fully Functional M920", { exact: true })).toBeVisible();
+  await expect(page.getByText("Laptop 13", { exact: true })).toBeHidden();
 });
 
 test("dashboard device types open chapter-filtered device lists", async ({ page }) => {

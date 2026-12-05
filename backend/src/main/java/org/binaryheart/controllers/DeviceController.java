@@ -56,7 +56,7 @@ public class DeviceController {
 	private static final List<String> VALID_TYPES = List.of("desktop", "laptop", "tablet", "total");
 	private static final List<String> DEVICE_LIST_TYPES = List.of("Desktop", "Laptop", "Tablet");
 	private static final List<String> VALID_STATUSES = List.of("active", "not-started", "in-progress",
-		"ready-to-donate", "donated", "sold");
+		"fully-functional", "ready-to-donate", "donated", "sold");
 
 	private final DeviceService service;
 	private final ChapterService chapterService;
@@ -177,7 +177,7 @@ public class DeviceController {
 		summary = "All dashboard counts in a single request",
 		description = "Returns pipeline, device-type, and stuck counts needed by the dashboard in one call, "
 			+ "optionally filtered to specific chapters. "
-			+ "Pipeline counts (not-started, in-progress, ready-to-donate, donated) cover all device types. "
+			+ "Pipeline counts (not-started, in-progress, fully-functional, ready-to-donate, donated) cover all device types. "
 			+ "Active type counts (desktop, laptop, tablet, total) exclude Donated, Sold, and Scrapped devices.",
 		queryParams = {@OpenApiParam(
 			name = "chapters",
@@ -218,7 +218,7 @@ public class DeviceController {
 			name = "BearerAuth")},
 		summary = "Retrieve the number of devices of a given type",
 		description = "Returns the count of devices by type and status, optionally filtered to specific chapters. "
-			+ "Status values: active (default), not-started, in-progress, ready-to-donate, donated, sold. "
+			+ "Status values: active (default), not-started, in-progress, fully-functional, ready-to-donate, donated, sold. "
 			+ "Type values: desktop, laptop, tablet, total.",
 		pathParams = {@OpenApiParam(
 			name = "type",
@@ -226,7 +226,7 @@ public class DeviceController {
 		queryParams = {@OpenApiParam(
 			name = "status",
 			required = false,
-			description = "Filter by status: active (default), not-started, in-progress, ready-to-donate, donated, sold"),
+			description = "Filter by status: active (default), not-started, in-progress, fully-functional, ready-to-donate, donated, sold"),
 				@OpenApiParam(
 					name = "chapters",
 					required = false,

@@ -45,7 +45,7 @@ public class DeviceRepository {
 
 	public DashboardCountsResponse getDashboardCounts(List<Integer> chapterIds) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection();
-			CallableStatement stmt = conn.prepareCall("call Get_Dashboard_Counts(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+			CallableStatement stmt = conn.prepareCall("call Get_Dashboard_Counts(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
 			setIntegerArray(stmt, 1, chapterIds, conn);
 			stmt.registerOutParameter(2, Types.INTEGER);
 			stmt.registerOutParameter(3, Types.INTEGER);
@@ -56,9 +56,10 @@ public class DeviceRepository {
 			stmt.registerOutParameter(8, Types.INTEGER);
 			stmt.registerOutParameter(9, Types.INTEGER);
 			stmt.registerOutParameter(10, Types.INTEGER);
+			stmt.registerOutParameter(11, Types.INTEGER);
 			stmt.execute();
 			return new DashboardCountsResponse(stmt.getInt(2), stmt.getInt(3), stmt.getInt(4), stmt.getInt(5),
-				stmt.getInt(6), stmt.getInt(7), stmt.getInt(8), stmt.getInt(9), stmt.getInt(10));
+				stmt.getInt(6), stmt.getInt(7), stmt.getInt(8), stmt.getInt(9), stmt.getInt(10), stmt.getInt(11));
 		}
 	}
 
@@ -153,9 +154,9 @@ public class DeviceRepository {
 			while (rs.next()) {
 				summaries.add(new ChapterInventorySummary(rs.getInt("chapter_id"), rs.getString("chapter_name"),
 					rs.getInt("desktop_count"), rs.getInt("laptop_count"), rs.getInt("tablet_count"),
-					rs.getInt("not_started"), rs.getInt("in_progress"), rs.getInt("ready_to_donate"),
-					rs.getInt("donated"), rs.getInt("scrapped"), rs.getInt("total_devices"), rs.getInt("parts_count"),
-					rs.getInt("tools_count")));
+					rs.getInt("not_started"), rs.getInt("in_progress"), rs.getInt("fully_functional"),
+					rs.getInt("ready_to_donate"), rs.getInt("donated"), rs.getInt("scrapped"),
+					rs.getInt("total_devices"), rs.getInt("parts_count"), rs.getInt("tools_count")));
 			}
 			return summaries;
 		}
