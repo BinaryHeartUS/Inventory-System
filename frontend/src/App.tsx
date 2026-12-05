@@ -323,54 +323,47 @@ function SidebarContent() {
       </nav>
 
       <div className="px-3 py-4 mt-auto border-t border-slate-200">
-        <NavLink
-          to={accountPortalUrl("/account")}
-          reloadDocument
-          className={({ isActive }) =>
-            `flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all ${
-              isActive ? "bg-heart-blue" : "text-slate-500 hover:text-slate-800 hover:bg-slate-100"
-            }`
-          }
-        >
-          {({ isActive }) => (
-            <>
-              <div
-                className={`w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center shrink-0 ${
-                  isActive ? "bg-white/20" : ""
-                }`}
+        <details className="relative">
+          <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100">
+            <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center shrink-0">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-slate-500"
               >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={isActive ? "text-white" : "text-slate-500"}
-                >
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                </svg>
-              </div>
-              <span
-                className={`flex-1 min-w-0 truncate ${isActive ? "text-white" : "text-slate-700"}`}
-              >
-                <AccountLabel isActive={isActive} />
-              </span>
-            </>
-          )}
-        </NavLink>
-        <button
-          className="w-full rounded-lg px-3 py-3 text-left text-sm font-medium text-red-700 transition-colors hover:bg-red-50 hover:text-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-          onClick={() => {
-            logout();
-            centralLogout();
-          }}
-        >
-          Sign out
-        </button>
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+              </svg>
+            </div>
+            <span className="flex-1 min-w-0 truncate">
+              <AccountLabel isActive={false} />
+            </span>
+            <span aria-hidden="true">⌃</span>
+          </summary>
+          <div className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+            <a
+              href={accountPortalUrl("/account")}
+              className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+            >
+              My account
+            </a>
+            <button
+              className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-700 hover:bg-red-50"
+              onClick={() => {
+                logout();
+                centralLogout();
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        </details>
       </div>
     </>
   );
