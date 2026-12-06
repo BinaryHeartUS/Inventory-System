@@ -21,6 +21,7 @@ export const DEVICE_SORT_KEYS = [
 export const DEVICE_STATUS_OPTIONS: DeviceStatus[] = [
   "Not Started",
   "In Progress",
+  "Fully Functional",
   "Ready To Donate",
   "Donated",
   "Sold",
@@ -30,5 +31,6 @@ export const DEVICE_STATUS_OPTIONS: DeviceStatus[] = [
 export const DEFAULT_DEVICE_STATUSES: DeviceStatus[] = [
   "Not Started",
   "In Progress",
+  "Fully Functional",
   "Ready To Donate",
 ];
