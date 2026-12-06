@@ -247,7 +247,7 @@ const adminNavItems = [
   },
 ];
 
-function SidebarContent() {
+function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { auth, logout } = useAuth();
   const canManage = canManageAccounts(auth?.role);
   return (
@@ -274,6 +274,7 @@ function SidebarContent() {
             key={to}
             to={to}
             end
+            onClick={onNavigate}
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all ${
                 isActive
@@ -301,6 +302,7 @@ function SidebarContent() {
                   key={to}
                   to={to}
                   end
+                  onClick={onNavigate}
                   className={({ isActive }) =>
                     `flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all ${
                       isActive
@@ -349,6 +351,7 @@ function SidebarContent() {
           <div className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
             <a
               href={accountPortalUrl("/account")}
+              onClick={onNavigate}
               className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
             >
               My account
@@ -442,9 +445,8 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Any click inside (e.g. a nav link) closes the drawer. */}
-        <div onClick={onClose} className="flex flex-col min-h-full">
-          <SidebarContent />
+        <div className="flex flex-col min-h-full">
+          <SidebarContent onNavigate={onClose} />
         </div>
       </aside>
     </div>
