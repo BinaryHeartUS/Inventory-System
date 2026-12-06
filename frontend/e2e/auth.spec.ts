@@ -14,6 +14,33 @@ async function getStoredTokenExpiration(page: Page): Promise<number> {
 }
 
 test.describe("authentication", () => {
+  test("mobile drawer stays open for interior taps and closes on navigation or backdrop", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await authenticate(page);
+    await page.goto("/devices");
+
+    await page.getByRole("button", { name: "Open menu" }).click();
+    const drawer = page.getByRole("complementary").filter({
+      has: page.getByRole("link", { name: "Dashboard", exact: true }),
+    });
+    await expect(drawer).toBeVisible();
+    await drawer.click({ position: { x: 5, y: 150 } });
+    await expect(drawer.getByRole("link", { name: "Dashboard", exact: true })).toBeVisible();
+    await drawer.getByText("Inventory System", { exact: true }).click();
+    await expect(drawer.getByRole("link", { name: "Dashboard", exact: true })).toBeVisible();
+
+    await drawer.getByRole("link", { name: "Parts", exact: true }).click();
+    await expect(page).toHaveURL(/\/parts$/);
+    await expect(drawer.getByRole("link", { name: "Dashboard", exact: true })).toBeHidden();
+
+    await page.getByRole("button", { name: "Open menu" }).click();
+    await expect(drawer.getByRole("link", { name: "Dashboard", exact: true })).toBeVisible();
+    await page.mouse.click(380, 150);
+    await expect(drawer.getByRole("link", { name: "Dashboard", exact: true })).toBeHidden();
+  });
+
   test("redirects unauthenticated users to sign in", async ({ page }) => {
     await page.goto("/devices");
 
