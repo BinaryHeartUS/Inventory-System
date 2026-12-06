@@ -30,6 +30,12 @@ test.describe("authentication", () => {
     await expect(drawer.getByRole("link", { name: "Dashboard", exact: true })).toBeVisible();
     await drawer.getByText("Inventory System", { exact: true }).click();
     await expect(drawer.getByRole("link", { name: "Dashboard", exact: true })).toBeVisible();
+    await drawer.getByText("Account", { exact: true }).click();
+    await expect(drawer.getByRole("link", { name: "My account" })).toBeVisible();
+    await expect(drawer.getByRole("link", { name: "Dashboard", exact: true })).toBeVisible();
+    await drawer.getByText("Account", { exact: true }).click();
+    await expect(drawer.getByRole("link", { name: "My account" })).toBeHidden();
+    await expect(drawer.getByRole("link", { name: "Dashboard", exact: true })).toBeVisible();
 
     await drawer.getByRole("link", { name: "Parts", exact: true }).click();
     await expect(page).toHaveURL(/\/parts$/);
@@ -180,6 +186,20 @@ test.describe("authentication", () => {
     expect(replay.status()).toBe(400);
   });
 
+  test("opens my account from the account menu", async ({ page }) => {
+    await authenticate(page, "Viewer");
+    await page.route(`${AUTH_ISSUER}/account`, (route) =>
+      route.fulfill({ contentType: "text/html", body: "<h1>Test account portal</h1>" })
+    );
+    await page.goto("/devices");
+
+    await page.getByRole("complementary").getByText("Account", { exact: true }).click();
+    await page.getByRole("link", { name: "My account" }).click();
+
+    await expect(page).toHaveURL(`${AUTH_ISSUER}/account`);
+    await expect(page.getByRole("heading", { name: "Test account portal" })).toBeVisible();
+  });
+
   test("signs out and clears access to protected pages", async ({ page }) => {
     await authenticate(page);
     await page.evaluate(
@@ -189,6 +209,7 @@ test.describe("authentication", () => {
     await page.goto("/devices");
     await expect(page.getByRole("heading", { name: "Devices" })).toBeVisible();
 
+    await page.getByRole("complementary").getByText("Account", { exact: true }).click();
     const logout = page.waitForRequest((request) =>
       request.url().startsWith(`${AUTH_ISSUER}/api/oauth/logout`)
     );
