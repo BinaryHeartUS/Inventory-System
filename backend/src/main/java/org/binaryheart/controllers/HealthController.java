@@ -47,6 +47,8 @@ public class HealthController {
 					status = "503",
 					description = "Database is unavailable")})
 	public void ready(Context ctx) {
+		ctx.header("Access-Control-Allow-Origin", "*");
+		ctx.header("Cache-Control", "no-store");
 		try {
 			ctx.result(service.ready());
 		} catch (SQLException e) {
