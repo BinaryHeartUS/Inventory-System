@@ -6,6 +6,8 @@ name: Deploy (reusable)
 #   build      (PLAN-APP)  build backend/frontend/migrate images from the commit
 #                          and push to GHCR tagged with the SHA. Proves the app
 #                          builds; the images are the "planned" artifact.
+#   sync-secrets            write this environment's GitHub secrets to the server
+#                          before planning or applying a deployment.
 #   plan-db    (PLAN-DB)   SSH in and run scripts/migrate.sh <env> <sha> plan.
 #                          Makes NO changes. Today it is a placeholder; when Flyway
 #                          lands it becomes `flyway info` / `flyway validate`.
@@ -16,8 +18,10 @@ name: Deploy (reusable)
 #   deploy-app (APPLY-APP) SSH in and run scripts/deploy.sh to pull images and
 #                          (re)start db/backend/frontend. Runs only after apply-db.
 #
-# The gate lives on apply-db (the hard-to-undo database change), so approval is
-# requested once and covers the app rollout that follows.
+# build and sync-secrets run in parallel; plan-db waits for both.
+#
+# Environment protection may pause sync-secrets before planning; apply-db is
+# separately gated before the hard-to-undo database change.
 
 on:
   workflow_call:
@@ -36,6 +40,13 @@ permissions:
   packages: write
 
 jobs:
+  sync-secrets:
+    name: Sync secrets (${{ inputs.environment }})
+    uses: ./.github/workflows/sync-secrets.yml
+    with:
+      environment: ${{ inputs.environment }}
+    secrets: inherit
+
   build:
     name: Plan app (build & push images)
     runs-on: ubuntu-latest
@@ -89,7 +100,7 @@ jobs:
 
   plan-db:
     name: Plan DB (${{ inputs.environment }})
-    needs: build
+    needs: [build, sync-secrets]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
