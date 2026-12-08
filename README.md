@@ -96,14 +96,18 @@ infrastructure-managed database. Inventory deploys do not access auth's database
 or require migration receipts.
 
 Set `DB_PASSWORD`, `API_USER_PASSWORD`, `IMPORTER_PASSWORD` and
-`CHAPTER_SYNC_TOKEN` on the appropriate GitHub Environment and run **Sync Secrets**,
-then **Deploy Dev** or **Deploy Prod**. Generate the synchronization credential
-with `openssl rand -hex 32`, configure the **same value** on auth's matching
-GitHub Environment and run its **Sync Secrets** too. Use different dev/prod
+`CHAPTER_SYNC_TOKEN` on the appropriate GitHub Environment, then run **Deploy
+Dev** or **Deploy Prod**. Each deployment syncs that environment's secrets
+before planning migrations; **Sync Secrets** remains available for syncing
+without a deployment. Environment protection may pause syncing for approval
+before planning; **apply-db** remains separately gated after the plan. Generate
+the synchronization credential with `openssl rand -hex 32` and configure the
+**same value** on auth's matching GitHub Environment. Use different dev/prod
 credentials. Deploy auth's chapter API before this Inventory release.
-The obsolete `JWT_SECRET` GitHub secret can be deleted; run Sync Secrets to remove
-it from the deployed secrets file. Verify `/api/health/ready` returns `OK` and
-`/api/auth/config` reports the expected issuer after deployment.
+The obsolete `JWT_SECRET` GitHub secret can be deleted; the next deployment
+replaces the deployed secrets file without it. Verify `/api/health/ready`
+returns `OK` and `/api/auth/config` reports the expected issuer after
+deployment.
 
 Database changes use forward-only Flyway migrations. The identity-removal
 migration permanently removes Inventory's old accounts/passwords/role assignments,
