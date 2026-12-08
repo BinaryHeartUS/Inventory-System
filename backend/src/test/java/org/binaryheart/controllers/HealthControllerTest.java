@@ -41,6 +41,8 @@ class HealthControllerTest {
 	void readyDelegates() throws Exception {
 		HealthService service = mock(HealthService.class);
 		Context context = mock(Context.class);
+		expect(context.header("Access-Control-Allow-Origin", "*")).andReturn(context);
+		expect(context.header("Cache-Control", "no-store")).andReturn(context);
 		expect(service.ready()).andReturn("OK");
 		expect(context.result("OK")).andReturn(context);
 		replay(service, context);
@@ -54,6 +56,8 @@ class HealthControllerTest {
 	void readyReturnsServiceUnavailableWhenDatabaseCheckFails() throws Exception {
 		HealthService service = mock(HealthService.class);
 		Context context = mock(Context.class);
+		expect(context.header("Access-Control-Allow-Origin", "*")).andReturn(context);
+		expect(context.header("Cache-Control", "no-store")).andReturn(context);
 		expect(service.ready()).andThrow(new java.sql.SQLException("unavailable"));
 		expect(context.status(503)).andReturn(context);
 		expect(context.result("Database unavailable")).andReturn(context);
