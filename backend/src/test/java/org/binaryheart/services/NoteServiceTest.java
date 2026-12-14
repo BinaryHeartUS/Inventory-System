@@ -17,11 +17,11 @@ class NoteServiceTest {
 	void addNoteDelegatesToRepository() throws Exception {
 		NoteRepository repository = mock(NoteRepository.class);
 		NoteResponse note = new NoteResponse(3, "text", "today", 42, "Billy Bob");
-		expect(repository.addNote(42, 7, "text")).andReturn(note);
+		expect(repository.addNote(42, 7, "Billy Bob", "text")).andReturn(note);
 		replay(repository);
 		NoteService service = new NoteService(repository);
 
-		assertSame(note, service.addNote(42, 7, "text"));
+		assertSame(note, service.addNote(42, 7, "Billy Bob", "text"));
 
 		verify(repository);
 	}

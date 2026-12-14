@@ -45,6 +45,7 @@ public class JwtAccessManager {
 			CentralClaims claims = CentralClaims.from(jwt);
 			ctx.attribute("accountId", claims.accountId());
 			ctx.attribute("username", claims.username());
+			ctx.attribute("accountName", claims.name());
 			ctx.attribute("chapterIds", claims.chapterRoles().stream().map(ChapterRole::chapterId).toList());
 			ctx.attribute("chapterRoles", claims.chapterRoles());
 			ctx.attribute("role", claims.role());

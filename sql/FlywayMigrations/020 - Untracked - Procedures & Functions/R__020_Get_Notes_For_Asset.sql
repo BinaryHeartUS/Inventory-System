@@ -14,9 +14,8 @@ LANGUAGE plpgsql
 AS $$
 BEGIN
     RETURN QUERY
-    SELECT n.ID, n.Text, n.Date, n.Asset_ID, v.Name::TEXT
+    SELECT n.ID, n.Text, n.Date, n.Asset_ID, n.Author_Name::TEXT
     FROM Note n
-    left join Volunteer v on v.ID = n.Author_ID
     WHERE n.Asset_ID = p_asset_id
     ORDER BY n.Date DESC;
 END;

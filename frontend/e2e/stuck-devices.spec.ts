@@ -91,6 +91,7 @@ test("stuck filter combines with the selected statuses", async ({ page }) => {
 test("adding a note clears the stuck flag", async ({ page }) => {
   await page.goto("/devices/1001");
   await expect(page.getByLabel("Device stuck")).toBeVisible();
+  await expect(page.getByText(/Unknown ·/)).toBeVisible();
 
   await page.getByPlaceholder("Add a note… (Ctrl+Enter to submit)").fill("Work resumed");
   const noteSaved = page.waitForResponse(
@@ -104,6 +105,7 @@ test("adding a note clears the stuck flag", async ({ page }) => {
   await page.reload();
 
   await expect(page.getByLabel("Device stuck")).toBeHidden();
+  await expect(page.getByText(/E2E Admin ·/)).toBeVisible();
 });
 
 test("editing a device clears the stuck flag", async ({ page }) => {

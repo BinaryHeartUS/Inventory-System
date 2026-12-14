@@ -1,0 +1,3 @@
+ALTER TABLE Note
+    ADD COLUMN Author_ID INTEGER,
+    ADD COLUMN Author_Name VARCHAR(50);

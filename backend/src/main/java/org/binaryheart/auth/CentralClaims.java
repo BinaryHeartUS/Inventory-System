@@ -10,7 +10,7 @@ import org.binaryheart.models.ChapterRole;
  * Adapt central claims to Inventory's existing chapter-scoped authorization
  * model.
  */
-public record CentralClaims(int accountId, String username, List<ChapterRole> chapterRoles, String role) {
+public record CentralClaims(int accountId, String username, String name, List<ChapterRole> chapterRoles, String role) {
 	public static CentralClaims from(DecodedJWT jwt) {
 		int id = Integer.parseInt(jwt.getSubject());
 		String username = jwt.getClaim("username").asString();
@@ -47,7 +47,7 @@ public record CentralClaims(int accountId, String username, List<ChapterRole> ch
 		}
 		String effective = assignments.stream().map(ChapterRole::role)
 			.min(java.util.Comparator.comparingInt(CentralClaims::priority)).orElseThrow();
-		return new CentralClaims(id, username, List.copyOf(assignments), effective);
+		return new CentralClaims(id, username, jwt.getClaim("name").asString(), List.copyOf(assignments), effective);
 	}
 
 	private static List<String> strings(JsonNode roles) {

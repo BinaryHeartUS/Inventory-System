@@ -11,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import io.javalin.Javalin;
 import io.javalin.http.Context;
 import io.javalin.http.ForbiddenResponse;
+import io.javalin.http.UnauthorizedResponse;
 import java.util.List;
 import org.binaryheart.models.ChapterRole;
 import org.binaryheart.requests.PostNoteRequest;
@@ -71,12 +72,13 @@ class NoteControllerTest {
 		NoteResponse note = new NoteResponse(3, "text", "today", 42, "Billy Bob");
 		expect(context.bodyAsClass(PostNoteRequest.class)).andReturn(new PostNoteRequest("text"));
 		expect(context.pathParam("id")).andReturn("42");
-		expect(context.pathParam("volunteerId")).andReturn("7");
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(CHAPTER_ROLES);
 		expect(service.getAssetType(42)).andReturn("Tool");
 		expect(service.getAssetChapterId(42)).andReturn(2);
 		authorization.requireChapterEditAccess(CHAPTER_ROLES, 2);
-		expect(service.addNote(42, 7, "text")).andReturn(note);
+		expect(context.<Integer>attribute("accountId")).andReturn(7);
+		expect(context.<String>attribute("accountName")).andReturn("Billy Bob");
+		expect(service.addNote(42, 7, "Billy Bob", "text")).andReturn(note);
 		expectJson(context, 200, note);
 		replay(service, authorization, context);
 
@@ -84,7 +86,26 @@ class NoteControllerTest {
 
 		verify(service, authorization, context);
 	}
-	// should probably add more of these...
+
+	@Test
+	void postNoteRejectsMissingAuthor() throws Exception {
+		NoteService service = mock(NoteService.class);
+		AuthorizationService authorization = mock(AuthorizationService.class);
+		Context context = mock(Context.class);
+		expect(context.bodyAsClass(PostNoteRequest.class)).andReturn(new PostNoteRequest("text"));
+		expect(context.pathParam("id")).andReturn("42");
+		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(CHAPTER_ROLES);
+		expect(service.getAssetType(42)).andReturn("Tool");
+		expect(service.getAssetChapterId(42)).andReturn(2);
+		authorization.requireChapterEditAccess(CHAPTER_ROLES, 2);
+		expect(context.<Integer>attribute("accountId")).andReturn(7);
+		expect(context.<String>attribute("accountName")).andReturn(null);
+		replay(service, authorization, context);
+
+		assertThrows(UnauthorizedResponse.class, () -> new NoteController(service, authorization).postNote(context));
+
+		verify(service, authorization, context);
+	}
 
 	@Test
 	void postNoteRejectsWhenNoChapterEditAccess() throws Exception {
@@ -175,7 +196,9 @@ class NoteControllerTest {
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(CHAPTER_ROLES);
 		expect(service.getAssetType(42)).andReturn("Misc");
 		authorization.requireInventoryEditAccess(CHAPTER_ROLES);
-		expect(service.addNote(42, 7, "text")).andReturn(note);
+		expect(context.<Integer>attribute("accountId")).andReturn(7);
+		expect(context.<String>attribute("accountName")).andReturn("Billy Bob");
+		expect(service.addNote(42, 7, "Billy Bob", "text")).andReturn(note);
 		expectJson(context, 200, note);
 		replay(service, authorization, context);
 

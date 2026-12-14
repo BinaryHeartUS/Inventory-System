@@ -4283,6 +4283,7 @@ export interface components {
             date?: string;
             /** Format: int32 */
             assetId: number;
+            authorName?: string;
         };
         PartChangelogResponse: {
             /** Format: int32 */

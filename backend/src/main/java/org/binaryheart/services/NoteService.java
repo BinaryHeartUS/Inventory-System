@@ -13,8 +13,8 @@ public class NoteService {
 		this.repository = repository;
 	}
 
-	public NoteResponse addNote(int assetId, int authorID, String text) throws SQLException {
-		return repository.addNote(assetId, authorID, text);
+	public NoteResponse addNote(int assetId, int authorId, String authorName, String text) throws SQLException {
+		return repository.addNote(assetId, authorId, authorName, text);
 	}
 
 	public NoteResponse[] getNotes(int assetId) throws SQLException {

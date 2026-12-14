@@ -12,7 +12,7 @@ import org.binaryheart.DatabaseConnectionService;
 import org.binaryheart.responses.NoteResponse;
 
 public class NoteRepository {
-	public NoteResponse addNote(int assetId, int authorId, String text) throws SQLException {
+	public NoteResponse addNote(int assetId, int authorId, String authorName, String text) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection();
 			CallableStatement stmt = conn.prepareCall("call Insert_Note(?, ?, ?, ?, ?, ?)")) {
 			stmt.setString(1, text);
@@ -20,13 +20,12 @@ public class NoteRepository {
 			stmt.setTimestamp(2, Timestamp.from(createdAt));
 			stmt.setInt(3, assetId);
 			stmt.setInt(4, authorId);
-			stmt.registerOutParameter(5, java.sql.Types.INTEGER);
-			stmt.registerOutParameter(6, java.sql.Types.VARCHAR);
+			stmt.setString(5, authorName);
+			stmt.registerOutParameter(6, java.sql.Types.INTEGER);
 			stmt.execute();
 
-			int noteId = stmt.getInt(5);
-			String name = stmt.getString(6);
-			return new NoteResponse(noteId, text, createdAt.toString(), assetId, name);
+			int noteId = stmt.getInt(6);
+			return new NoteResponse(noteId, text, createdAt.toString(), assetId, authorName);
 		}
 	}
 
