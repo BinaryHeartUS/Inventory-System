@@ -29,7 +29,7 @@ class NoteServiceTest {
 	@Test
 	void getNotesDelegatesToRepository() throws Exception {
 		NoteRepository repository = mock(NoteRepository.class);
-		NoteResponse[] notes = { new NoteResponse(3, "text", "today", 42, "Billy Bob") };
+		NoteResponse[] notes = {new NoteResponse(3, "text", "today", 42, "Billy Bob")};
 		expect(repository.getNotes(42)).andReturn(notes);
 		replay(repository);
 		NoteService service = new NoteService(repository);

@@ -110,7 +110,7 @@ class NoteControllerTest {
 		NoteService service = mock(NoteService.class);
 		AuthorizationService authorization = mock(AuthorizationService.class);
 		Context context = mock(Context.class);
-		NoteResponse[] notes = { new NoteResponse(3, "text", "today", 42, "Billy Bob") };
+		NoteResponse[] notes = {new NoteResponse(3, "text", "today", 42, "Billy Bob")};
 		expect(context.pathParam("id")).andReturn("42");
 		expect(service.getAssetType(42)).andReturn("Tool");
 		expect(service.getAssetChapterId(42)).andReturn(2);
