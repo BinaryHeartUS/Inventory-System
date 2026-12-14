@@ -13,7 +13,6 @@ import Devices from "./pages/Devices";
 import Parts from "./pages/Parts";
 import Tools from "./pages/Tools";
 import Donations from "./pages/Donations";
-import Chapters from "./pages/Chapters";
 import DeviceDetail from "./pages/DeviceDetail";
 import PartDetail from "./pages/PartDetail";
 import ToolDetail from "./pages/ToolDetail";
@@ -22,8 +21,10 @@ import Search from "./pages/Search";
 import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import Login from "./pages/Login";
-import Account from "./pages/Account";
-import AdminAccounts from "./pages/AdminAccounts";
+import AuthCallback from "./pages/AuthCallback";
+import ManagementPage from "./containers/CentralManagementRedirect";
+import { accountPortalUrl } from "./services/authConfig";
+import { centralLogout } from "./services/centralAuthService";
 import ManageParties from "./pages/ManageParties";
 import PartyDetail from "./pages/PartyDetail";
 import Scanner from "./pages/Scanner";
@@ -40,7 +41,7 @@ import { canPrintLabels } from "./utils/canPrintLabels";
 import { canManageAccounts } from "./utils/roles";
 import ProtectedRoute from "./containers/ProtectedRoute";
 import { AuthProvider, useAuth } from "./context/AuthContext";
-import { ChapterProvider, useIsNationalAdmin } from "./context/ChapterContext";
+import { ChapterProvider } from "./context/ChapterContext";
 import { AddAssetProvider } from "./context/AddAssetContext";
 
 import type { AnyDevice, BulkInsertDevicesRequest, Misc, Part, Tool } from "./types/inventory";
@@ -123,21 +124,6 @@ const Icons = {
       <line x1="12" y1="22" x2="12" y2="7" />
       <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
       <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
-    </svg>
-  ),
-  chapters: (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-      <polyline points="9 22 9 12 15 12 15 22" />
     </svg>
   ),
   search: (
@@ -237,46 +223,6 @@ const bottomNavItems = [
 ];
 
 const adminNavItems = [
-  {
-    to: "/admin/accounts",
-    label: "Manage Accounts",
-    icon: (
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
-        <circle cx="9" cy="7" r="4" />
-        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
-        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-      </svg>
-    ),
-  },
-  {
-    to: "/chapters",
-    label: "Manage Chapters",
-    icon: (
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-        <polyline points="9 22 9 12 15 12 15 22" />
-      </svg>
-    ),
-  },
   { to: "/settings", label: "Manage Options", icon: Icons.settings },
   {
     to: "/admin/parties",
@@ -301,9 +247,8 @@ const adminNavItems = [
   },
 ];
 
-function SidebarContent() {
-  const { auth } = useAuth();
-  const isNationalAdmin = useIsNationalAdmin();
+function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const { auth, logout } = useAuth();
   const canManage = canManageAccounts(auth?.role);
   return (
     <>
@@ -329,6 +274,7 @@ function SidebarContent() {
             key={to}
             to={to}
             end
+            onClick={onNavigate}
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all ${
                 isActive
@@ -351,73 +297,76 @@ function SidebarContent() {
               Administrator
             </p>
             <div className="space-y-0.5 mt-2">
-              {adminNavItems
-                .filter((item) => item.to !== "/chapters" || isNationalAdmin)
-                .map(({ to, label, icon }) => (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    end
-                    className={({ isActive }) =>
-                      `flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all ${
-                        isActive
-                          ? "bg-heart-blue"
-                          : "text-slate-500 hover:text-slate-800 hover:bg-slate-100"
-                      }`
-                    }
-                  >
-                    {({ isActive }) => (
-                      <>
-                        <span className={isActive ? "text-brand-red" : ""}>{icon}</span>
-                        <span className={isActive ? "text-white" : ""}>{label}</span>
-                      </>
-                    )}
-                  </NavLink>
-                ))}
+              {adminNavItems.map(({ to, label, icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    `flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all ${
+                      isActive
+                        ? "bg-heart-blue"
+                        : "text-slate-500 hover:text-slate-800 hover:bg-slate-100"
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span className={isActive ? "text-brand-red" : ""}>{icon}</span>
+                      <span className={isActive ? "text-white" : ""}>{label}</span>
+                    </>
+                  )}
+                </NavLink>
+              ))}
             </div>
           </>
         )}
       </nav>
 
       <div className="px-3 py-4 mt-auto border-t border-slate-200">
-        <NavLink
-          to="/account"
-          className={({ isActive }) =>
-            `flex items-center gap-3 px-3 py-3 rounded-lg text-sm font-medium transition-all ${
-              isActive ? "bg-heart-blue" : "text-slate-500 hover:text-slate-800 hover:bg-slate-100"
-            }`
-          }
-        >
-          {({ isActive }) => (
-            <>
-              <div
-                className={`w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center shrink-0 ${
-                  isActive ? "bg-white/20" : ""
-                }`}
+        <details className="relative">
+          <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100">
+            <div className="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center shrink-0">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="text-slate-500"
               >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={isActive ? "text-white" : "text-slate-500"}
-                >
-                  <circle cx="12" cy="8" r="4" />
-                  <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
-                </svg>
-              </div>
-              <span
-                className={`flex-1 min-w-0 truncate ${isActive ? "text-white" : "text-slate-700"}`}
-              >
-                <AccountLabel isActive={isActive} />
-              </span>
-            </>
-          )}
-        </NavLink>
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+              </svg>
+            </div>
+            <span className="flex-1 min-w-0 truncate">
+              <AccountLabel isActive={false} />
+            </span>
+            <span aria-hidden="true">⌃</span>
+          </summary>
+          <div className="absolute bottom-full left-0 right-0 mb-2 rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+            <a
+              href={accountPortalUrl("/account")}
+              onClick={onNavigate}
+              className="block rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-100"
+            >
+              My account
+            </a>
+            <button
+              className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-700 hover:bg-red-50"
+              onClick={() => {
+                logout();
+                centralLogout();
+              }}
+            >
+              Sign out
+            </button>
+          </div>
+        </details>
       </div>
     </>
   );
@@ -496,9 +445,8 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           open ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        {/* Any click inside (e.g. a nav link) closes the drawer. */}
-        <div onClick={onClose} className="flex flex-col min-h-full">
-          <SidebarContent />
+        <div className="flex flex-col min-h-full">
+          <SidebarContent onNavigate={onClose} />
         </div>
       </aside>
     </div>
@@ -545,12 +493,11 @@ function BottomTabBar() {
 }
 
 function AccountLabel({ isActive }: { isActive: boolean }) {
-  const { auth } = useAuth();
   return (
     <span
       className={`text-sm font-medium truncate block ${isActive ? "text-white" : "text-slate-700"}`}
     >
-      {auth?.username ?? "Account"}
+      Account
     </span>
   );
 }
@@ -578,6 +525,7 @@ const router = createBrowserRouter([
     element: <RootLayout />,
     children: [
       { path: "login", element: <Login /> },
+      { path: "auth/callback", element: <AuthCallback /> },
       {
         index: true,
         element: (
@@ -654,7 +602,7 @@ const router = createBrowserRouter([
         path: "chapters",
         element: (
           <ProtectedRoute>
-            <Chapters />
+            <ManagementPage page="/chapters" />
           </ProtectedRoute>
         ),
       },
@@ -686,7 +634,7 @@ const router = createBrowserRouter([
         path: "account",
         element: (
           <ProtectedRoute>
-            <Account />
+            <ManagementPage page="/account" />
           </ProtectedRoute>
         ),
       },
@@ -694,7 +642,7 @@ const router = createBrowserRouter([
         path: "admin/accounts",
         element: (
           <ProtectedRoute>
-            <AdminAccounts />
+            <ManagementPage page="/accounts" />
           </ProtectedRoute>
         ),
       },

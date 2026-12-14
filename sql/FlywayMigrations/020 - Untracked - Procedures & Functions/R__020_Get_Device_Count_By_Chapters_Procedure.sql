@@ -25,6 +25,7 @@ BEGIN
         (p_status = 'active' AND d.status NOT IN ('Donated', 'Sold', 'Ready To Donate'))
         OR (p_status = 'not-started' AND d.status = 'Not Started')
         OR (p_status = 'in-progress' AND d.status = 'In Progress')
+        OR (p_status = 'fully-functional' AND d.status = 'Fully Functional')
         OR (p_status = 'ready-to-donate' AND d.status = 'Ready To Donate')
         OR (p_status = 'donated' AND d.status = 'Donated')
         OR (p_status = 'sold' AND d.status = 'Sold')

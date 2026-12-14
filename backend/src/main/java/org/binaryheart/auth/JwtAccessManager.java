@@ -5,18 +5,16 @@ import com.google.inject.Inject;
 import io.javalin.http.Context;
 import io.javalin.http.ForbiddenResponse;
 import io.javalin.http.UnauthorizedResponse;
-import java.util.ArrayList;
-import java.util.List;
 import org.binaryheart.models.ChapterRole;
 
 public class JwtAccessManager {
 
 	private static final String[] PUBLIC_PATHS = {"/swagger", "/webjars/", "/openapi"};
-	private final JwtService jwtService;
+	private final CentralTokenVerifier central;
 
 	@Inject
-	public JwtAccessManager(JwtService jwtService) {
-		this.jwtService = jwtService;
+	public JwtAccessManager(CentralTokenVerifier central) {
+		this.central = central;
 	}
 
 	public void handle(Context ctx) {
@@ -35,36 +33,38 @@ public class JwtAccessManager {
 			throw new UnauthorizedResponse();
 		}
 
-		DecodedJWT jwt = jwtService.verify(token);
+		if (token.length() > 32768) {
+			throw new UnauthorizedResponse();
+		}
+		DecodedJWT jwt = central.verify(token);
 		if (jwt == null) {
 			throw new UnauthorizedResponse();
 		}
 
-		// Reconstruct per-chapter roles from parallel arrays stored in JWT
-		List<Integer> chapterIds = jwt.getClaim("chapterIds").asList(Integer.class);
-		List<String> chapterRoleNames = jwt.getClaim("chapterRoles").asList(String.class);
-		List<ChapterRole> chapterRoles = new ArrayList<>();
-		if (chapterIds != null && chapterRoleNames != null) {
-			for (int i = 0; i < Math.min(chapterIds.size(), chapterRoleNames.size()); i++) {
-				chapterRoles.add(new ChapterRole(chapterIds.get(i), chapterRoleNames.get(i)));
-			}
+		try {
+			CentralClaims claims = CentralClaims.from(jwt);
+			ctx.attribute("accountId", claims.accountId());
+			ctx.attribute("username", claims.username());
+			ctx.attribute("chapterIds", claims.chapterRoles().stream().map(ChapterRole::chapterId).toList());
+			ctx.attribute("chapterRoles", claims.chapterRoles());
+			ctx.attribute("role", claims.role());
+		} catch (IllegalArgumentException | com.auth0.jwt.exceptions.JWTDecodeException e) {
+			throw new UnauthorizedResponse("Invalid central identity or no Inventory access");
 		}
-
-		// Attach claims to context so downstream handlers can use them
-		ctx.attribute("volunteerId", Integer.parseInt(jwt.getSubject()));
-		ctx.attribute("username", jwt.getClaim("username").asString());
-		ctx.attribute("chapterIds", chapterIds != null ? chapterIds : new ArrayList<Integer>());
-		ctx.attribute("chapterRoles", chapterRoles);
-		ctx.attribute("role", jwt.getClaim("role").asString());
 
 		// Role-based access checks (AUTHENTICATED passes any valid JWT)
 		if (ctx.routeRoles().contains(AppRole.ADMIN)) {
 			if (!"Admin".equals(ctx.attribute("role"))) {
 				throw new ForbiddenResponse();
 			}
+		} else if (ctx.routeRoles().contains(AppRole.INVENTORY_ADMIN)) {
+			String role = ctx.attribute("role");
+			if (!"Admin".equals(role) && !"Inventory Admin".equals(role)) {
+				throw new ForbiddenResponse();
+			}
 		} else if (ctx.routeRoles().contains(AppRole.CHAPTER_ADMIN)) {
 			String role = ctx.attribute("role");
-			if (!"Admin".equals(role) && !"Chapter Admin".equals(role)) {
+			if (!"Admin".equals(role) && !"Chapter Admin".equals(role) && !"Inventory Admin".equals(role)) {
 				throw new ForbiddenResponse();
 			}
 		}

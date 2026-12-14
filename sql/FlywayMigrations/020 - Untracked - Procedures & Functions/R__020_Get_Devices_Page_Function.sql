@@ -72,8 +72,9 @@ BEGIN
           WHEN 'chapter' THEN lower(gd.chapter::text)
           WHEN 'status' THEN CASE gd.status
               WHEN 'Not Started' THEN '0' WHEN 'In Progress' THEN '1'
-              WHEN 'Ready To Donate' THEN '2' WHEN 'Donated' THEN '3'
-              WHEN 'Sold' THEN '4' WHEN 'Scrapped' THEN '5' ELSE '6' END
+              WHEN 'Fully Functional' THEN '2' WHEN 'Ready To Donate' THEN '3'
+              WHEN 'Donated' THEN '4' WHEN 'Sold' THEN '5'
+              WHEN 'Scrapped' THEN '6' ELSE '7' END
           WHEN 'year' THEN lpad(gd.year::text, 12, '0')
           WHEN 'ram' THEN lpad(gd.RAM::text, 12, '0')
           WHEN 'storage' THEN lpad(gd.storage_amount::text, 12, '0')

@@ -11,7 +11,6 @@ import io.javalin.json.JavalinJackson;
 import io.javalin.openapi.plugin.OpenApiPlugin;
 import io.javalin.openapi.plugin.swagger.SwaggerPlugin;
 import org.binaryheart.auth.JwtAccessManager;
-import org.binaryheart.controllers.AccountController;
 import org.binaryheart.controllers.AssetController;
 import org.binaryheart.controllers.AuthController;
 import org.binaryheart.controllers.ChapterController;
@@ -24,13 +23,13 @@ import org.binaryheart.controllers.PartController;
 import org.binaryheart.controllers.PartyController;
 import org.binaryheart.controllers.ToolController;
 import org.binaryheart.jobs.stuckdevices.StuckDeviceJobScheduler;
+import org.binaryheart.jobs.chapters.ChapterSyncJob;
 
 public class Main {
 	public static void main(String[] args) {
 		DatabaseConnectionService.init();
 
 		Injector injector = Guice.createInjector(new ApplicationModule());
-		AccountController accountController = injector.getInstance(AccountController.class);
 		AssetController assetController = injector.getInstance(AssetController.class);
 		AuthController authController = injector.getInstance(AuthController.class);
 		ChapterController chapterController = injector.getInstance(ChapterController.class);
@@ -44,6 +43,7 @@ public class Main {
 		ToolController toolController = injector.getInstance(ToolController.class);
 		JwtAccessManager accessManager = injector.getInstance(JwtAccessManager.class);
 		StuckDeviceJobScheduler stuckDeviceJobScheduler = injector.getInstance(StuckDeviceJobScheduler.class);
+		ChapterSyncJob chapterSync = injector.getInstance(ChapterSyncJob.class);
 
 		Javalin app = Javalin.create(config -> {
 			config.jsonMapper(new JavalinJackson().updateMapper(mapper -> mapper.registerModule(new JavaTimeModule())
@@ -62,7 +62,6 @@ public class Main {
 				path("/api", healthController::registerRoutes);
 				path("/api/devices", deviceController::registerRoutes);
 				path("/api/auth", authController::registerRoutes);
-				path("/api/accounts", accountController::registerRoutes);
 				path("/api/chapters", chapterController::registerRoutes);
 				path("/api/lookup", lookupController::registerRoutes);
 				path("/api/misc", miscController::registerRoutes);
@@ -77,6 +76,8 @@ public class Main {
 		}).start(8080);
 
 		stuckDeviceJobScheduler.start();
+		chapterSync.start();
+		Runtime.getRuntime().addShutdownHook(new Thread(chapterSync::close, "chapter-sync-shutdown"));
 		Runtime.getRuntime().addShutdownHook(new Thread(stuckDeviceJobScheduler::close, "stuck-device-job-shutdown"));
 	}
 }

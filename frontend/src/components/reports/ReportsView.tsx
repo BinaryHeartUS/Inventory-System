@@ -89,7 +89,7 @@ export default function ReportsView({
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           <ExportCard
             title="Pipeline Devices"
-            description="Devices currently Not Started, In Progress, or Ready to Donate — the active working inventory."
+            description="Devices currently Not Started, In Progress, Fully Functional, or Ready to Donate — the active working inventory."
             count={pipelineCount}
             colorText="text-amber-600"
             colorBg="bg-amber-50"

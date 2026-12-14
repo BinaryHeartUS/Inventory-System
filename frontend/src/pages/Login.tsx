@@ -1,5 +1,5 @@
-import LoginContainer from "../containers/LoginContainer";
+import CentralLoginContainer from "../containers/CentralLoginContainer";
 
 export default function Login() {
-  return <LoginContainer />;
+  return <CentralLoginContainer />;
 }

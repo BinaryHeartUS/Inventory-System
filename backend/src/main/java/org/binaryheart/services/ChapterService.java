@@ -28,6 +28,12 @@ public class ChapterService {
 		return repository.getChapterIdByName(name);
 	}
 
+	public void requireActive(int id) throws SQLException {
+		if (!repository.isChapterActive(id)) {
+			throw new io.javalin.http.ForbiddenResponse("Chapter is inactive or has not synchronized from BinaryHeart");
+		}
+	}
+
 	/**
 	 * Resolves the effective set of chapter ids a request may read, enforcing
 	 * access control.
@@ -71,17 +77,4 @@ public class ChapterService {
 		return resolveChapterIds(chapterId == null ? List.of() : List.of(chapterId), userChapterIds);
 	}
 
-	public void deleteChapter(int id, int nationalChapterId, List<Integer> callerChapterIds) throws SQLException {
-		if (id == nationalChapterId) {
-			throw new IllegalArgumentException("The National chapter cannot be deleted");
-		}
-		if (!callerChapterIds.contains(nationalChapterId)) {
-			throw new IllegalArgumentException("Only national admins may delete chapters");
-		}
-		repository.deleteChapter(id);
-	}
-
-	public ChapterSummary createChapter(String name) throws SQLException {
-		return repository.createChapter(name.strip());
-	}
 }

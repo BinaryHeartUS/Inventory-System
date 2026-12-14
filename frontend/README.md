@@ -165,8 +165,8 @@ src/
   index.css           Tailwind entry + global/mobile (responsive-cards) styles.
 
   pages/              Route targets (Dashboard, Devices, DeviceDetail, Parts, Tools,
-                      Donations, PartyDetail, Reports, Chapters, Search, Scanner,
-                      Settings, Account, AdminAccounts, ManageParties, Login, …).
+                      Donations, PartyDetail, Reports, Search, Scanner, Settings,
+                      ManageParties, Login, …).
   containers/         Logic wrappers (…Container) + ProtectedRoute + UnsavedChangesGuard.
   components/         Presentational UI (flat) + add-asset/ sub-feature folder.
 
@@ -197,8 +197,8 @@ except `login` is wrapped in `ProtectedRoute`.
   modal).
 - **Services** (`src/services/`): all HTTP goes through `api.ts` (which owns `buildQuery`,
   `fetchAllPages`, pagination helpers); per-domain services (`deviceService`, `partService`,
-  `toolService`, `partyService`, `noteService`, `lookupService`, `accountService`,
-  `chapterService`, …) wrap it. Only containers, hooks, and page-scoped logic call services.
+  `toolService`, `partyService`, `noteService`, `lookupService`, `chapterService`, …) wrap it.
+  Only containers, hooks, and page-scoped logic call services.
 - **Hooks** (`src/hooks/`): shared behaviour such as `useInfiniteScroll` (paginated lists) and
   `useLookups` (lazily fetched dropdown options).
 

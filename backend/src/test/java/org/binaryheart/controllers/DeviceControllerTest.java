@@ -110,6 +110,25 @@ class DeviceControllerTest {
 		verify(service, chapters, authorization, context);
 	}
 
+	@Test
+	void deviceCountAcceptsFullyFunctionalStatus() throws Exception {
+		DeviceService service = mock(DeviceService.class);
+		ChapterService chapters = mock(ChapterService.class);
+		AuthorizationService authorization = mock(AuthorizationService.class);
+		Context context = mock(Context.class);
+		expect(context.pathParam("type")).andReturn("desktop");
+		expect(context.queryParam("status")).andReturn("fully-functional").times(2);
+		expect(context.queryParam("chapters")).andReturn(null);
+		expect(context.<List<Integer>>attribute("chapterIds")).andReturn(List.of(1));
+		expect(service.getDeviceCount("desktop", "fully-functional", List.of(), List.of(1))).andReturn(3);
+		expectJson(context, 200, 3);
+		replay(service, chapters, authorization, context);
+
+		new DeviceController(service, chapters, authorization).getDeviceCount(context);
+
+		verify(service, chapters, authorization, context);
+	}
+
 	@ParameterizedTest
 	@MethodSource("invalidMonths")
 	void monthlyStatsRejectInvalidMonths(String raw, String message) {
@@ -225,7 +244,7 @@ class DeviceControllerTest {
 		ChapterService chapters = mock(ChapterService.class);
 		AuthorizationService authorization = mock(AuthorizationService.class);
 		Context context = chapterStatsContext();
-		DashboardCountsResponse dashboard = new DashboardCountsResponse(1, 2, 3, 4, 5, 6, 7, 8, 9);
+		DashboardCountsResponse dashboard = new DashboardCountsResponse(1, 2, 3, 4, 5, 6, 7, 8, 9, 10);
 		expect(service.getDashboardCounts(List.of(2), List.of(2))).andReturn(dashboard);
 		expectJson(context, 200, dashboard);
 		replay(service, chapters, authorization, context);
@@ -406,7 +425,7 @@ class DeviceControllerTest {
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(List.of(new ChapterRole(1, "Admin")));
 		expect(chapters.getNationalChapterId()).andReturn(1);
 		expect(context.<String>attribute("username")).andReturn("admin");
-		service.deleteDevice(101, "admin");
+		service.deleteDevice(101, "admin", null);
 		expect(context.status(204)).andReturn(context);
 		replay(service, chapters, authorization, context);
 
@@ -429,6 +448,51 @@ class DeviceControllerTest {
 		assertThrows(ForbiddenResponse.class,
 			() -> new DeviceController(service, chapters, authorization).deleteDevice(context));
 
+		verify(service, chapters, authorization, context);
+	}
+
+	@ParameterizedTest
+	@org.junit.jupiter.params.provider.ValueSource(
+		ints = {1, 2})
+	void deleteDeviceAllowsInventoryAdminWithinChapterScope(int adminChapter) throws Exception {
+		DeviceService service = mock(DeviceService.class);
+		ChapterService chapters = mock(ChapterService.class);
+		AuthorizationService authorization = mock(AuthorizationService.class);
+		Context context = mock(Context.class);
+		GetDeviceResponse device = device();
+		expect(context.pathParam("id")).andReturn("101");
+		expect(context.<List<ChapterRole>>attribute("chapterRoles"))
+			.andReturn(List.of(new ChapterRole(adminChapter, "Inventory Admin")));
+		expect(chapters.getNationalChapterId()).andReturn(1);
+		expect(service.getDevice(101)).andReturn(device);
+		expect(chapters.getChapterIdByName(device.chapter())).andReturn(2);
+		chapters.requireActive(2);
+		expect(context.<String>attribute("username")).andReturn("inventory-admin");
+		service.deleteDevice(101, "inventory-admin", adminChapter == 1 ? null : List.of(2));
+		expect(context.status(204)).andReturn(context);
+		replay(service, chapters, authorization, context);
+
+		new DeviceController(service, chapters, authorization).deleteDevice(context);
+		verify(service, chapters, authorization, context);
+	}
+
+	@Test
+	void deleteDeviceRejectsInventoryAdminOfAnotherChapterEvenWithEditorAccess() throws Exception {
+		DeviceService service = mock(DeviceService.class);
+		ChapterService chapters = mock(ChapterService.class);
+		AuthorizationService authorization = mock(AuthorizationService.class);
+		Context context = mock(Context.class);
+		GetDeviceResponse device = device();
+		expect(context.pathParam("id")).andReturn("101");
+		expect(context.<List<ChapterRole>>attribute("chapterRoles"))
+			.andReturn(List.of(new ChapterRole(3, "Inventory Admin"), new ChapterRole(2, "Editor")));
+		expect(chapters.getNationalChapterId()).andReturn(1);
+		expect(service.getDevice(101)).andReturn(device);
+		expect(chapters.getChapterIdByName(device.chapter())).andReturn(2);
+		replay(service, chapters, authorization, context);
+
+		assertThrows(ForbiddenResponse.class,
+			() -> new DeviceController(service, chapters, authorization).deleteDevice(context));
 		verify(service, chapters, authorization, context);
 	}
 
@@ -460,7 +524,7 @@ class DeviceControllerTest {
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(List.of(new ChapterRole(1, "Admin")));
 		expect(chapters.getNationalChapterId()).andReturn(1);
 		expect(context.<String>attribute("username")).andReturn("admin");
-		service.deleteDevice(101, "admin");
+		service.deleteDevice(101, "admin", null);
 		expectLastCall().andThrow(new SQLException("foreign key violation", "23503"));
 		expectResult(context, 409, "Device cannot be deleted while parts are installed");
 		replay(service, chapters, authorization, context);
@@ -641,8 +705,10 @@ class DeviceControllerTest {
 		ChapterService chapters = mock(ChapterService.class);
 		AuthorizationService authorization = mock(AuthorizationService.class);
 		Context context = mutationContext(InsertDesktopRequest.class, desktop(), "user");
+		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(CHAPTER_ROLES);
 		authorization.requireChapterEditAccess(CHAPTER_ROLES, 2);
-		service.updateDesktop(desktop(), "user");
+		expect(authorization.mutationChapterIds(CHAPTER_ROLES, false)).andReturn(List.of(2));
+		service.updateDesktop(desktop(), "user", List.of(2));
 		expectResult(context, 201, "Desktop updated successfully");
 		replay(service, chapters, authorization, context);
 
@@ -657,8 +723,10 @@ class DeviceControllerTest {
 		ChapterService chapters = mock(ChapterService.class);
 		AuthorizationService authorization = mock(AuthorizationService.class);
 		Context context = mutationContext(InsertLaptopRequest.class, laptop(), "user");
+		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(CHAPTER_ROLES);
 		authorization.requireChapterEditAccess(CHAPTER_ROLES, 2);
-		service.updateLaptop(laptop(), "user");
+		expect(authorization.mutationChapterIds(CHAPTER_ROLES, false)).andReturn(List.of(2));
+		service.updateLaptop(laptop(), "user", List.of(2));
 		expectResult(context, 200, "Laptop updated successfully");
 		replay(service, chapters, authorization, context);
 
@@ -673,8 +741,10 @@ class DeviceControllerTest {
 		ChapterService chapters = mock(ChapterService.class);
 		AuthorizationService authorization = mock(AuthorizationService.class);
 		Context context = mutationContext(InsertTabletRequest.class, tablet(), "user");
+		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(CHAPTER_ROLES);
 		authorization.requireChapterEditAccess(CHAPTER_ROLES, 2);
-		service.updateTablet(tablet(), "user");
+		expect(authorization.mutationChapterIds(CHAPTER_ROLES, false)).andReturn(List.of(2));
+		service.updateTablet(tablet(), "user", List.of(2));
 		expectResult(context, 200, "Tablet updated successfully");
 		replay(service, chapters, authorization, context);
 

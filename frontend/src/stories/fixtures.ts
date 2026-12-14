@@ -11,6 +11,7 @@ export const lookups: LookupData = {
   deviceStatuses: [
     "Not Started",
     "In Progress",
+    "Fully Functional",
     "Ready To Donate",
     "Donated",
     "Sold",

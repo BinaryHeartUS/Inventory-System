@@ -15,6 +15,7 @@ const meta = {
     form: null,
     saved: false,
     isDirty: false,
+    canEdit: true,
     canDelete: true,
     deleteBlocked: false,
     canPrint: true,
@@ -29,8 +30,8 @@ const meta = {
     changelog: [],
     chapterName: () => "Central",
     chapters: [
-      { id: 1, name: "Central" },
-      { id: 0, name: "National" },
+      { id: 1, name: "Central", active: true },
+      { id: 0, name: "National", active: true },
     ],
     partTypes: ["RAM", "Charger"],
     onStartEdit: fn(),
@@ -69,6 +70,21 @@ export const Details: Story = {
     await expect(args.onStartEdit).toHaveBeenCalledOnce();
   },
 };
+export const Editor: Story = {
+  args: { canEdit: true, canDelete: false },
+  play: async ({ canvas, args }) => {
+    await expect(canvas.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("button", { name: "Edit" }));
+    await expect(args.onStartEdit).toHaveBeenCalledOnce();
+  },
+};
+export const Viewer: Story = {
+  args: { canEdit: false, canDelete: false },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+  },
+};
 export const Editing: Story = {
   args: { editing: true, form: part },
   play: async ({ canvas, canvasElement, args }) => {
@@ -103,6 +119,7 @@ export const DonatedMissingValues: Story = {
   args: {
     part: { ...part, wasPurchased: false, value: null, acquisitionDate: null },
     canPrint: false,
+    canEdit: false,
     canDelete: false,
   },
 };

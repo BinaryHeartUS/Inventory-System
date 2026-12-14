@@ -10,7 +10,10 @@ import { downloadCsv, today, type CsvCell } from "../utils/csv";
 export function exportInInventoryDevices(devices: AnyDevice[], chapterSlug: string) {
   const inInventory = devices.filter(
     (d) =>
-      d.status === "Not Started" || d.status === "In Progress" || d.status === "Ready To Donate"
+      d.status === "Not Started" ||
+      d.status === "In Progress" ||
+      d.status === "Fully Functional" ||
+      d.status === "Ready To Donate"
   );
   downloadCsv(
     `in-inventory-devices-${chapterSlug}-${today()}.csv`,

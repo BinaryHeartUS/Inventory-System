@@ -25,6 +25,7 @@ export function useDashboardData(selectedChapterIds: number[], chartMonths: numb
   // Pipeline counts
   const [notStartedCount, setNotStartedCount] = useState<number | null>(null);
   const [inProgressCount, setInProgressCount] = useState<number | null>(null);
+  const [fullyFunctionalCount, setFullyFunctionalCount] = useState<number | null>(null);
   const [readyToDonateCount, setReadyToDonateCount] = useState<number | null>(null);
   const [donatedCount, setDonatedCount] = useState<number | null>(null);
 
@@ -56,6 +57,7 @@ export function useDashboardData(selectedChapterIds: number[], chartMonths: numb
     ]);
     setNotStartedCount(counts.notStarted);
     setInProgressCount(counts.inProgress);
+    setFullyFunctionalCount(counts.fullyFunctional);
     setReadyToDonateCount(counts.readyToDonate);
     setDonatedCount(counts.donated);
     setDesktopCount(counts.desktopActive);
@@ -94,6 +96,7 @@ export function useDashboardData(selectedChapterIds: number[], chartMonths: numb
   return {
     notStartedCount,
     inProgressCount,
+    fullyFunctionalCount,
     readyToDonateCount,
     donatedCount,
     desktopCount,

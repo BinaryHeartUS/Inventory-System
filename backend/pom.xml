@@ -224,6 +224,12 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.2</version>
+                <configuration>
+                    <environmentVariables>
+                        <AUTH_ISSUER>http://localhost:8082</AUTH_ISSUER>
+                        <CHAPTER_SYNC_TOKEN>local-chapter-sync-development-only-token</CHAPTER_SYNC_TOKEN>
+                    </environmentVariables>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

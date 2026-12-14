@@ -8,6 +8,7 @@ import type { DashboardData } from "../../hooks/useDashboardData";
 const data: DashboardData = {
   notStartedCount: 10,
   inProgressCount: 5,
+  fullyFunctionalCount: 4,
   readyToDonateCount: 3,
   donatedCount: 2,
   desktopCount: 8,
@@ -50,6 +51,8 @@ export const Populated: Story = {
   play: async ({ canvas, args }) => {
     await userEvent.click(canvas.getByRole("button", { name: /Not Started/ }));
     await expect(args.onStatusSelect).toHaveBeenCalledWith("Not Started");
+    await userEvent.click(canvas.getByRole("button", { name: /Fully Functional/ }));
+    await expect(args.onStatusSelect).toHaveBeenCalledWith("Fully Functional");
     await userEvent.click(canvas.getByRole("button", { name: /Stuck Devices/ }));
     await expect(args.onStuckSelect).toHaveBeenCalledOnce();
   },
@@ -60,6 +63,7 @@ export const Loading: Story = {
       ...data,
       notStartedCount: null,
       inProgressCount: null,
+      fullyFunctionalCount: null,
       readyToDonateCount: null,
       donatedCount: null,
       desktopCount: null,

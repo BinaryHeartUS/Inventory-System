@@ -28,11 +28,12 @@ const HEADER_SORT: Partial<Record<string, SortKey>> = {
 const STATUS_ORDER: Record<string, number> = {
   "Not Started": 0,
   "In Progress": 1,
-  "Ready To Donate": 2,
-  Donated: 3,
-  Sold: 4,
-  Scrapped: 5,
-  Unknown: 6,
+  "Fully Functional": 2,
+  "Ready To Donate": 3,
+  Donated: 4,
+  Sold: 5,
+  Scrapped: 6,
+  Unknown: 7,
 };
 
 function getValue(d: AnyDevice, key: SortKey): string | number | null {

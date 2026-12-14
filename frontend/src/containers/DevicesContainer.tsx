@@ -186,6 +186,7 @@ export default function DevicesContainer() {
         sum +
         (selectedStatuses.includes("Not Started") ? row.notStarted : 0) +
         (selectedStatuses.includes("In Progress") ? row.inProgress : 0) +
+        (selectedStatuses.includes("Fully Functional") ? row.fullyFunctional : 0) +
         (selectedStatuses.includes("Ready To Donate") ? row.readyToDonate : 0) +
         (selectedStatuses.includes("Donated") ? row.donated : 0) +
         (selectedStatuses.includes("Scrapped") ? row.scrapped : 0),
