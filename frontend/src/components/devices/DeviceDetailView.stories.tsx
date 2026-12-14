@@ -152,6 +152,11 @@ export const Saved: Story = { args: { saved: true } };
 export const SaveError: Story = { args: { saveError: "Unable to save device" } };
 export const Print: Story = { args: { printId: 42 } };
 export const DonorPicker: Story = { args: { partyPickerOpen: true } };
-export const RecipientPicker: Story = { args: { recipientPickerOpen: true } };
+export const RecipientPicker: Story = {
+  args: { recipientPickerOpen: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("heading", { name: "Select a Recipient" })).toBeVisible();
+  },
+};
 export const ReadinessChecklist: Story = { args: { showDonateModal: true } };
 export const SaleValue: Story = { args: { showSoldValueModal: true } };

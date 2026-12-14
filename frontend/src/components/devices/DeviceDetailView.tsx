@@ -142,6 +142,7 @@ export default function DeviceDetailView({
       {recipientPickerOpen &&
         (content?.recipientPicker ?? (
           <PartyPickerModalContainer
+            purpose="recipient"
             onSelect={onSelectRecipient}
             onCancel={onCancelRecipientPicker}
           />

@@ -18,6 +18,15 @@ test("edits and saves a device", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Framework Laptop 13 E2E" })).toBeVisible();
 });
 
+test("labels the recipient picker when marking a device donated", async ({ page }) => {
+  await page.goto("/devices/1001");
+  await page.getByRole("button", { name: "Edit" }).first().click();
+  await page.getByTestId("edit-field-status").selectOption("Donated");
+  await expect(page.getByRole("heading", { name: "Select a Recipient" })).toBeVisible();
+  await page.getByText("Test Recipient Org", { exact: true }).click();
+  await expect(page.getByText("Test Recipient Org", { exact: true })).toBeVisible();
+});
+
 test("persists a serial number after leaving and returning to a device", async ({ page }) => {
   const serialNumber = "E2E-SERIAL-PERSIST-1001";
 

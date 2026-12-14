@@ -26,6 +26,7 @@ test("creates a desktop with generated ID", async ({ page }) => {
   await page.getByTestId("field-serial-number").fill("E2E-DESKTOP-SERIAL");
   await page.getByTestId("field-chapter").selectOption(TEST_CHAPTER.name);
   await dialog.getByRole("button", { name: "Select donor (optional)" }).click();
+  await expect(page.getByRole("heading", { name: "Select a Donor" })).toBeVisible();
   await page.getByText("Test Donor", { exact: true }).click();
   await dialog.getByRole("button", { name: "Add Asset", exact: true }).click();
 
@@ -35,6 +36,14 @@ test("creates a desktop with generated ID", async ({ page }) => {
   await expect(page.getByText("E2E-DESKTOP-SERIAL", { exact: true })).toBeVisible();
   await expect(page.getByText(TEST_CHAPTER.name, { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Test Donor", { exact: true })).toBeVisible();
+});
+
+test("labels the recipient picker when adding a donated device", async ({ page }) => {
+  const dialog = await openDesktopFields(page);
+  await dialog.getByTestId("field-status").selectOption("Donated");
+  await expect(page.getByRole("heading", { name: "Select a Recipient" })).toBeVisible();
+  await page.getByText("Test Recipient Org", { exact: true }).click();
+  await expect(dialog.getByText("Test Recipient Org", { exact: true })).toBeVisible();
 });
 
 test("bulk imports matching devices and lists their generated IDs", async ({ page }) => {

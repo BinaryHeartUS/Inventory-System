@@ -460,6 +460,7 @@ export function AddAssetModal({
         {/* Party picker — recipient */}
         {recipientPickerOpen && (
           <PartyPicker
+            purpose="recipient"
             onSelect={(party) => {
               setSelectedRecipient(party);
               setRecipientPickerOpen(false);

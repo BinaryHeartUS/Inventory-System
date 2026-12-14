@@ -50,6 +50,7 @@ export const detailContent: DetailViewContent = {
   ),
   recipientPicker: (
     <PartyPickerModal
+      purpose="recipient"
       parties={[person, organization]}
       loading={false}
       onSelect={fn()}
