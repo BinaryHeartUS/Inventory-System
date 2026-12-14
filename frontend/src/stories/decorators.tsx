@@ -41,6 +41,7 @@ export const detailContent: DetailViewContent = {
   ),
   partyPicker: (
     <PartyPickerModal
+      purpose="donor"
       parties={[person, organization]}
       loading={false}
       onSelect={fn()}

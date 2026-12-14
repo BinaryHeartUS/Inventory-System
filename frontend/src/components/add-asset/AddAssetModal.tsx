@@ -449,6 +449,7 @@ export function AddAssetModal({
         {/* Party picker — donor */}
         {partyPickerOpen && (
           <PartyPicker
+            purpose="donor"
             onSelect={(party) => {
               setSelectedParty(party);
               setPartyPickerOpen(false);

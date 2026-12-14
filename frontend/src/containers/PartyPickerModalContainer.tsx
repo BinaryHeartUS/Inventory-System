@@ -8,7 +8,7 @@ export function PartyPickerModalContainer({
   onSelect,
   onCancel,
 }: {
-  purpose?: "donor" | "recipient";
+  purpose: "donor" | "recipient";
   onSelect: (party: PartySummary) => void;
   onCancel: () => void;
 }) {

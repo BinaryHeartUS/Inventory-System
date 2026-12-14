@@ -137,7 +137,11 @@ export default function DeviceDetailView({
         ))}
       {partyPickerOpen &&
         (content?.partyPicker ?? (
-          <PartyPickerModalContainer onSelect={onSelectParty} onCancel={onCancelPartyPicker} />
+          <PartyPickerModalContainer
+            purpose="donor"
+            onSelect={onSelectParty}
+            onCancel={onCancelPartyPicker}
+          />
         ))}
       {recipientPickerOpen &&
         (content?.recipientPicker ?? (

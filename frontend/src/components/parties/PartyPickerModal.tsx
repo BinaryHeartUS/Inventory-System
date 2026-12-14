@@ -269,14 +269,14 @@ function CreatePartyForm({
 export function PartyPickerModal({
   parties,
   loading,
-  purpose = "donor",
+  purpose,
   onSelect,
   onCancel,
   onCreate,
 }: {
   parties: PartySummary[];
   loading: boolean;
-  purpose?: "donor" | "recipient";
+  purpose: "donor" | "recipient";
   onSelect: (party: PartySummary) => void;
   onCancel: () => void;
   onCreate: (
