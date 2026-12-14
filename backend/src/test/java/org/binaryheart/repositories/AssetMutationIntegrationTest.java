@@ -107,7 +107,7 @@ class AssetMutationIntegrationTest {
 			CountDownLatch started = new CountDownLatch(1);
 			var attempt = executor.submit(() -> {
 				started.countDown();
-				assertThrows(ForbiddenResponse.class, () -> tools.deleteTool(id, List.of(2)));
+				assertThrows(ForbiddenResponse.class, () -> tools.deleteTool(id, List.of(2), "security-test"));
 			});
 			try {
 				org.junit.jupiter.api.Assertions.assertTrue(started.await(5, TimeUnit.SECONDS));
@@ -141,7 +141,7 @@ class AssetMutationIntegrationTest {
 		if ("part".equals(kind))
 			parts.deletePart(id, "security-test", allowed);
 		else if ("tool".equals(kind))
-			tools.deleteTool(id, allowed);
+			tools.deleteTool(id, allowed, "security-test");
 		else
 			devices.deleteDevice(id, "security-test", allowed);
 	}

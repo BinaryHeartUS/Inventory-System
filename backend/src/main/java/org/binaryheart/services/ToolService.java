@@ -50,9 +50,9 @@ public class ToolService {
 		return null;
 	}
 
-	public int insertTool(InsertToolRequest request, String username) throws DuplicateKeyException, SQLException {
+	public int insertTool(InsertToolRequest request, String modifiedBy) throws DuplicateKeyException, SQLException {
 		try {
-			return repository.insertTool(request, username);
+			return repository.insertTool(request, modifiedBy);
 		} catch (SQLException e) {
 			if ("23505".equals(e.getSQLState())) {
 				throw new DuplicateKeyException("An asset with identical ID already exists: " + request.assetId());
@@ -62,10 +62,10 @@ public class ToolService {
 		}
 	}
 
-	public void updateTool(InsertToolRequest request, String username, List<Integer> allowedChapterIds)
+	public void updateTool(InsertToolRequest request, String modifiedBy, List<Integer> allowedChapterIds)
 		throws ToolNotFoundException, SQLException {
 		try {
-			repository.updateTool(request, username, allowedChapterIds);
+			repository.updateTool(request, modifiedBy, allowedChapterIds);
 		} catch (SQLException e) {
 			if ("02000".equals(e.getSQLState())) {
 				throw new ToolNotFoundException("Could not find tool with specified ID: " + request.assetId());
@@ -86,10 +86,10 @@ public class ToolService {
 		return repository.getToolChangelog(toolId);
 	}
 
-	public void deleteTool(List<Integer> allowedChapterIds, Integer toolID)
+	public void deleteTool(List<Integer> allowedChapterIds, Integer toolID, String modifiedBy)
 		throws SQLException, BadArgumentException, ToolNotFoundException {
 		try {
-			repository.deleteTool(toolID, allowedChapterIds);
+			repository.deleteTool(toolID, allowedChapterIds, modifiedBy);
 		} catch (SQLException e) {
 			if ("02000".equals(e.getSQLState())) {
 				throw new ToolNotFoundException("Could not find tool with specified ID: " + toolID);

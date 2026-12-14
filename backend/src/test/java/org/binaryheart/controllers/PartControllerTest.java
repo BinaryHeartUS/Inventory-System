@@ -81,7 +81,7 @@ class PartControllerTest {
 		expect(context.bodyAsClass(InsertPartRequest.class)).andReturn(request);
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(CHAPTER_ROLES);
 		authorization.requireChapterEditAccess(CHAPTER_ROLES, 2);
-		expect(context.<String>attribute("username")).andReturn("user");
+		expect(context.<String>attribute("accountName")).andReturn("user");
 		expect(service.insertPart(request, "user")).andReturn(201);
 		expectJson(context, 201, new IdResponse(201));
 		replay(service, authorization, context);
@@ -148,7 +148,7 @@ class PartControllerTest {
 		List<ChapterRole> adminRoles = List.of(new ChapterRole(2, "Inventory Admin"));
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(adminRoles);
 		expect(authorization.mutationChapterIds(adminRoles, true)).andReturn(List.of(2));
-		expect(context.<String>attribute("username")).andReturn("user");
+		expect(context.<String>attribute("accountName")).andReturn("user");
 		service.deletePart(List.of(2), 201, "user");
 		expectStatus(context, 204);
 		replay(service, authorization, context);
@@ -166,7 +166,7 @@ class PartControllerTest {
 		expect(context.bodyAsClass(InsertPartRequest.class)).andReturn(part());
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(CHAPTER_ROLES).times(2);
 		authorization.requireChapterEditAccess(CHAPTER_ROLES, 2);
-		expect(context.<String>attribute("username")).andReturn("user");
+		expect(context.<String>attribute("accountName")).andReturn("user");
 		expect(authorization.mutationChapterIds(CHAPTER_ROLES, false)).andReturn(List.of(2));
 		service.updatePart(part(), "user", List.of(2));
 		expectResult(context, 201, "Part updated successfully");

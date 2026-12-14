@@ -126,11 +126,11 @@ class ToolServiceTest {
 	void deleteToolDelegatesForAuthorizedTool() throws Exception {
 		ToolRepository repository = mock(ToolRepository.class);
 		ChapterService chapters = mock(ChapterService.class);
-		repository.deleteTool(301, List.of(2));
+		repository.deleteTool(301, List.of(2), "Test Person");
 		replay(repository, chapters);
 		ToolService service = new ToolService(repository, chapters);
 
-		service.deleteTool(List.of(2), 301);
+		service.deleteTool(List.of(2), 301, "Test Person");
 
 		verify(repository, chapters);
 	}
@@ -166,12 +166,12 @@ class ToolServiceTest {
 	void deleteToolTranslatesMissingAsset() throws Exception {
 		ToolRepository repository = mock(ToolRepository.class);
 		ChapterService chapters = mock(ChapterService.class);
-		repository.deleteTool(301, List.of(2));
+		repository.deleteTool(301, List.of(2), "Test Person");
 		expectLastCall().andThrow(sql("02000"));
 		replay(repository, chapters);
 		ToolService service = new ToolService(repository, chapters);
 
-		assertThrows(ToolNotFoundException.class, () -> service.deleteTool(List.of(2), 301));
+		assertThrows(ToolNotFoundException.class, () -> service.deleteTool(List.of(2), 301, "Test Person"));
 
 		verify(repository, chapters);
 	}

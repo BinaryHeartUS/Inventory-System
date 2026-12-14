@@ -66,14 +66,14 @@ public class PartService {
 		return List.of(parts).stream().filter(p -> userChapterIds.contains(p.chapterId())).toArray(PartResponse[]::new);
 	}
 
-	public void deletePart(List<Integer> allowedChapterIds, Integer partId, String username)
+	public void deletePart(List<Integer> allowedChapterIds, Integer partId, String modifiedBy)
 		throws SQLException, InvalidParameterException {
 		if (partId == null || partId <= 0)
 			throw new InvalidParameterException(
 				"Non-numeric or non-positive part ID provided, must be positive integer");
 
 		try {
-			repository.deletePart(partId, username, allowedChapterIds);
+			repository.deletePart(partId, modifiedBy, allowedChapterIds);
 		} catch (SQLException e) {
 			if ("02000".equals(e.getSQLState()))
 				throw new InvalidParameterException("Part not found");
@@ -81,10 +81,10 @@ public class PartService {
 		}
 	}
 
-	public void updatePart(InsertPartRequest request, String username, List<Integer> allowedChapterIds)
+	public void updatePart(InsertPartRequest request, String modifiedBy, List<Integer> allowedChapterIds)
 		throws PartNotFoundException, SQLException {
 		try {
-			repository.updatePart(request, username, allowedChapterIds);
+			repository.updatePart(request, modifiedBy, allowedChapterIds);
 		} catch (SQLException e) {
 			if ("02000".equals(e.getSQLState())) {
 				throw new PartNotFoundException("Could not find part with specified ID: " + request.id());
@@ -94,9 +94,9 @@ public class PartService {
 		}
 	}
 
-	public int insertPart(InsertPartRequest request, String username) throws DuplicateKeyException, SQLException {
+	public int insertPart(InsertPartRequest request, String modifiedBy) throws DuplicateKeyException, SQLException {
 		try {
-			return repository.insertPart(request, username);
+			return repository.insertPart(request, modifiedBy);
 		} catch (SQLException e) {
 			if ("23505".equals(e.getSQLState())) {
 				throw new DuplicateKeyException("An asset with the same asset ID already exists: " + request.id());

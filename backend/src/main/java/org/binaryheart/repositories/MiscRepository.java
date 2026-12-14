@@ -48,12 +48,12 @@ public class MiscRepository {
 		}
 	}
 
-	public int insertMisc(InsertMiscRequest request, String username) throws SQLException {
+	public int insertMisc(InsertMiscRequest request, String modifiedBy) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
 			try (PreparedStatement user = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)");
 				CallableStatement stmt = conn.prepareCall("CALL Insert_Misc(?, ?, ?, ?::Numeric::Money, ?)")) {
-				user.setString(1, username);
+				user.setString(1, modifiedBy);
 				user.execute();
 				stmt.registerOutParameter(1, Types.INTEGER);
 				if (request.assetId() == null) {
@@ -78,12 +78,12 @@ public class MiscRepository {
 		}
 	}
 
-	public void updateMisc(InsertMiscRequest request, String username) throws SQLException {
+	public void updateMisc(InsertMiscRequest request, String modifiedBy) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
 			try (PreparedStatement user = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)");
 				CallableStatement stmt = conn.prepareCall("CALL Update_Misc(?, ?, ?, ?::Numeric::Money, ?)")) {
-				user.setString(1, username);
+				user.setString(1, modifiedBy);
 				user.execute();
 				stmt.setInt(1, request.assetId());
 				stmt.setString(2, request.description());
@@ -101,11 +101,22 @@ public class MiscRepository {
 		}
 	}
 
-	public void deleteMisc(int id) throws SQLException {
-		try (Connection conn = DatabaseConnectionService.getConnection();
-			CallableStatement stmt = conn.prepareCall("CALL Delete_Misc(?)")) {
-			stmt.setInt(1, id);
-			stmt.execute();
+	public void deleteMisc(int id, String modifiedBy) throws SQLException {
+		try (Connection conn = DatabaseConnectionService.getConnection()) {
+			conn.setAutoCommit(false);
+			try (PreparedStatement user = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)");
+				CallableStatement stmt = conn.prepareCall("CALL Delete_Misc(?)")) {
+				user.setString(1, modifiedBy);
+				user.execute();
+				stmt.setInt(1, id);
+				stmt.execute();
+				conn.commit();
+			} catch (SQLException e) {
+				conn.rollback();
+				throw e;
+			} finally {
+				conn.setAutoCommit(true);
+			}
 		}
 	}
 

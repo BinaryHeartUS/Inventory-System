@@ -80,7 +80,7 @@ class ToolControllerTest {
 		expect(context.bodyAsClass(InsertToolRequest.class)).andReturn(request);
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(CHAPTER_ROLES);
 		authorization.requireChapterEditAccess(CHAPTER_ROLES, 2);
-		expect(context.<String>attribute("username")).andReturn("user");
+		expect(context.<String>attribute("accountName")).andReturn("user");
 		expect(service.insertTool(request, "user")).andReturn(301);
 		expectJson(context, 201, new IdResponse(301));
 		replay(service, authorization, context);
@@ -131,7 +131,8 @@ class ToolControllerTest {
 		List<ChapterRole> adminRoles = List.of(new ChapterRole(2, "Inventory Admin"));
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(adminRoles);
 		expect(authorization.mutationChapterIds(adminRoles, true)).andReturn(List.of(2));
-		service.deleteTool(List.of(2), 301);
+		expect(context.<String>attribute("accountName")).andReturn("Test Person");
+		service.deleteTool(List.of(2), 301, "Test Person");
 		expectResult(context, 204, "Tool deleted successfully");
 		replay(service, authorization, context);
 
@@ -148,7 +149,7 @@ class ToolControllerTest {
 		expect(context.bodyAsClass(InsertToolRequest.class)).andReturn(tool());
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(CHAPTER_ROLES).times(2);
 		authorization.requireChapterEditAccess(CHAPTER_ROLES, 2);
-		expect(context.<String>attribute("username")).andReturn("user");
+		expect(context.<String>attribute("accountName")).andReturn("user");
 		expect(authorization.mutationChapterIds(CHAPTER_ROLES, false)).andReturn(List.of(2));
 		service.updateTool(tool(), "user", List.of(2));
 		expectResult(context, 201, "Tool updated successfully");

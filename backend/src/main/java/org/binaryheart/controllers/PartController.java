@@ -275,7 +275,7 @@ public class PartController {
 			}
 			List<Integer> allowedChapterIds = authorizationService.mutationChapterIds(ctx.attribute("chapterRoles"),
 				true);
-			service.deletePart(allowedChapterIds, partId, ctx.attribute("username"));
+			service.deletePart(allowedChapterIds, partId, ctx.attribute("accountName"));
 			ctx.status(204);
 		} catch (NumberFormatException e) {
 			ctx.status(400).result("Part ID must be a positive integer");
@@ -357,7 +357,7 @@ public class PartController {
 		try {
 			authorizationService.requireChapterEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"),
 				request.chapterId());
-			service.updatePart(request, ctx.attribute("username"),
+			service.updatePart(request, ctx.attribute("accountName"),
 				authorizationService.mutationChapterIds(ctx.attribute("chapterRoles"), false));
 			ctx.status(201).result("Part updated successfully");
 		} catch (PartNotFoundException e) {
@@ -473,7 +473,7 @@ public class PartController {
 		try {
 			authorizationService.requireChapterEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"),
 				request.chapterId());
-			int newId = service.insertPart(request, ctx.attribute("username"));
+			int newId = service.insertPart(request, ctx.attribute("accountName"));
 			ctx.status(201).json(new IdResponse(newId));
 		} catch (DuplicateKeyException e) {
 			ctx.status(409).result(e.getMessage());

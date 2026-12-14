@@ -218,7 +218,7 @@ public class ToolController {
 		try {
 			authorizationService.requireChapterEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"),
 				request.chapterId());
-			int newId = service.insertTool(request, ctx.attribute("username"));
+			int newId = service.insertTool(request, ctx.attribute("accountName"));
 			ctx.status(201).json(new IdResponse(newId));
 		} catch (DuplicateKeyException e) {
 			ctx.status(409).result(e.getMessage());
@@ -257,7 +257,7 @@ public class ToolController {
 			}
 			List<Integer> allowedChapterIds = authorizationService.mutationChapterIds(ctx.attribute("chapterRoles"),
 				true);
-			service.deleteTool(allowedChapterIds, toolId);
+			service.deleteTool(allowedChapterIds, toolId, ctx.attribute("accountName"));
 			ctx.status(204).result("Tool deleted successfully");
 		} catch (NumberFormatException e) {
 			ctx.status(400).result("Tool ID must be a positive integer");
@@ -330,7 +330,7 @@ public class ToolController {
 		try {
 			authorizationService.requireChapterEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"),
 				request.chapterId());
-			service.updateTool(request, ctx.attribute("username"),
+			service.updateTool(request, ctx.attribute("accountName"),
 				authorizationService.mutationChapterIds(ctx.attribute("chapterRoles"), false));
 			ctx.status(201).result("Tool updated successfully");
 		} catch (ToolNotFoundException e) {

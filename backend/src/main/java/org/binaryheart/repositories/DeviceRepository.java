@@ -194,13 +194,13 @@ public class DeviceRepository {
 		}
 	}
 
-	public void deleteDevice(int id, String username, List<Integer> allowedChapterIds) throws SQLException {
+	public void deleteDevice(int id, String modifiedBy, List<Integer> allowedChapterIds) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
 			try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)");
 				CallableStatement stmt = conn.prepareCall("call Delete_Device(?)")) {
 				AssetMutationGuard.requireAccess(conn, id, null, allowedChapterIds);
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 				stmt.setInt(1, id);
 				stmt.execute();
@@ -295,13 +295,13 @@ public class DeviceRepository {
 		}
 	}
 
-	public int insertDesktop(InsertDesktopRequest request, String username) throws SQLException {
+	public int insertDesktop(InsertDesktopRequest request, String modifiedBy) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
 			try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)");
 				CallableStatement stmt = conn.prepareCall(
 					"call Insert_Desktop(?, ?, ?, ?, ?::Status, ?, ?, ?, ?, ?, ?, ?::Numeric::Money, ?, ?, ?, ?, ?, ?, ?)")) {
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 				stmt.registerOutParameter(6, java.sql.Types.INTEGER);
 				stmt.setInt(1, request.chapterId());
@@ -384,13 +384,13 @@ public class DeviceRepository {
 		}
 	}
 
-	public int insertLaptop(InsertLaptopRequest request, String username) throws SQLException {
+	public int insertLaptop(InsertLaptopRequest request, String modifiedBy) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
 			try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)");
 				CallableStatement stmt = conn.prepareCall(
 					"call Insert_Laptop(?, ?, ?, ?, ?::Status, ?::Charger_Status, ?, ?, ?, ?, ?, ?, ?::Numeric::Money, ?, ?, ?, ?, ?, ?, ?, ?)")) {
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 				stmt.registerOutParameter(7, java.sql.Types.INTEGER);
 				stmt.setInt(1, request.chapterId());
@@ -480,13 +480,13 @@ public class DeviceRepository {
 		}
 	}
 
-	public int insertTablet(InsertTabletRequest request, String username) throws SQLException {
+	public int insertTablet(InsertTabletRequest request, String modifiedBy) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
 			try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)");
 				CallableStatement stmt = conn.prepareCall(
 					"call Insert_Tablet(?, ?, ?, ?, ?::Status, ?::Charger_Status, ?::Working_Battery, ?, ?, ?, ?, ?, ?, ?::Numeric::Money, ?, ?, ?, ?, ?, ?)")) {
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 				stmt.registerOutParameter(8, java.sql.Types.INTEGER);
 				stmt.setInt(1, request.chapterId());
@@ -567,11 +567,11 @@ public class DeviceRepository {
 		}
 	}
 
-	public List<Integer> insertBulkDevices(BulkInsertDevicesRequest request, String username) throws SQLException {
+	public List<Integer> insertBulkDevices(BulkInsertDevicesRequest request, String modifiedBy) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
 			try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)")) {
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 
 				List<Integer> ids = new ArrayList<>(request.count());
@@ -681,7 +681,7 @@ public class DeviceRepository {
 		}
 	}
 
-	public void updateDesktop(InsertDesktopRequest request, String username, List<Integer> allowedChapterIds)
+	public void updateDesktop(InsertDesktopRequest request, String modifiedBy, List<Integer> allowedChapterIds)
 		throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
@@ -689,7 +689,7 @@ public class DeviceRepository {
 				CallableStatement stmt = conn.prepareCall(
 					"call Update_Desktop(?, ?, ?, ?, ?::Status, ?, ?, ?, ?, ?, ?, ?::Numeric::Money, ?, ?, ?, ?, ?, ?, ?)")) {
 				AssetMutationGuard.requireAccess(conn, request.assetId(), request.chapterId(), allowedChapterIds);
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 				stmt.setInt(1, request.chapterId());
 				stmt.setString(2, request.manufacturer());
@@ -765,7 +765,7 @@ public class DeviceRepository {
 		}
 	}
 
-	public void updateLaptop(InsertLaptopRequest request, String username, List<Integer> allowedChapterIds)
+	public void updateLaptop(InsertLaptopRequest request, String modifiedBy, List<Integer> allowedChapterIds)
 		throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
@@ -773,7 +773,7 @@ public class DeviceRepository {
 				CallableStatement stmt = conn.prepareCall(
 					"call Update_Laptop(?, ?, ?, ?, ?::Status, ?::Charger_Status, ?, ?, ?, ?, ?, ?, ?::Numeric::Money, ?, ?, ?, ?, ?, ?, ?, ?)")) {
 				AssetMutationGuard.requireAccess(conn, request.assetId(), request.chapterId(), allowedChapterIds);
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 				stmt.setInt(1, request.chapterId());
 				stmt.setString(2, request.manufacturer());
@@ -856,7 +856,7 @@ public class DeviceRepository {
 		}
 	}
 
-	public void updateTablet(InsertTabletRequest request, String username, List<Integer> allowedChapterIds)
+	public void updateTablet(InsertTabletRequest request, String modifiedBy, List<Integer> allowedChapterIds)
 		throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
@@ -864,7 +864,7 @@ public class DeviceRepository {
 				CallableStatement stmt = conn.prepareCall(
 					"call Update_Tablet(?, ?, ?, ?, ?::Status, ?::Charger_Status, ?::Working_Battery, ?, ?, ?, ?, ?, ?, ?::Numeric::Money, ?, ?, ?, ?, ?, ?)")) {
 				AssetMutationGuard.requireAccess(conn, request.assetId(), request.chapterId(), allowedChapterIds);
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 				stmt.setInt(1, request.chapterId());
 				stmt.setString(2, request.manufacturer());

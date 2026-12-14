@@ -97,6 +97,7 @@ test("editor manages a National misc asset through donor, changelog, note, and t
         newDescription: "E2E network cable lot",
         oldValue: 80,
         newValue: 95,
+        modifiedBy: "E2E Editor",
       }),
     ])
   );
@@ -174,4 +175,26 @@ test("validates misc input and allows an admin to delete", async ({ page }) => {
   expect(deleteResponse.status()).toBe(204);
   expect((await page.request.get("/api/misc/1403", { headers })).status()).toBe(404);
   expect((await page.request.get("/api/assets/1403/type", { headers })).status()).toBe(404);
+  expect(
+    queryDatabase(
+      "SELECT modified_by FROM misc_change_log WHERE misc_id = 1403 AND change_type = 'Delete'"
+    )
+  ).toBe("E2E Admin");
+});
+
+test("records display names for deleted devices, parts, and tools", async ({ page }) => {
+  const headers = authorization(await authenticate(page));
+  for (const [type, id, table, column] of [
+    ["devices", 1003, "device_change_log", "device_id"],
+    ["parts", 1101, "part_change_log", "part_id"],
+    ["tools", 1201, "tool_change_log", "tool_id"],
+  ] as const) {
+    const response = await page.request.delete(`/api/${type}/${id}`, { headers });
+    expect(response.status()).toBe(204);
+    expect(
+      queryDatabase(
+        `SELECT modified_by FROM ${table} WHERE ${column} = ${id} AND change_type = 'Delete'`
+      )
+    ).toBe("E2E Admin");
+  }
 });

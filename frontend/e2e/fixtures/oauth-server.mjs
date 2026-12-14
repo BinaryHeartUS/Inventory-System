@@ -32,6 +32,7 @@ function jwt(role) {
     client_id: "inventory",
     sub: String(user.id),
     username: user.username,
+    name: `E2E ${role}`,
     chapters,
     iat: now,
     exp: now + 3600,

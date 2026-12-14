@@ -74,12 +74,12 @@ public class ToolRepository {
 		}
 	}
 
-	public int insertTool(InsertToolRequest request, String username) throws SQLException {
+	public int insertTool(InsertToolRequest request, String modifiedBy) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
 			try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)");
 				CallableStatement stmt = conn.prepareCall("call Insert_Tool(?, ?, ?, ?, ?::Numeric::Money, ?)")) {
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 				stmt.registerOutParameter(2, java.sql.Types.INTEGER);
 				stmt.setInt(1, request.chapterId());
@@ -117,14 +117,14 @@ public class ToolRepository {
 		}
 	}
 
-	public void updateTool(InsertToolRequest request, String username, List<Integer> allowedChapterIds)
+	public void updateTool(InsertToolRequest request, String modifiedBy, List<Integer> allowedChapterIds)
 		throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
 			try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)");
 				CallableStatement stmt = conn.prepareCall("call Update_Tool(?, ?, ?, ?, ?::Numeric::Money, ?)")) {
 				AssetMutationGuard.requireAccess(conn, request.assetId(), request.chapterId(), allowedChapterIds);
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 				stmt.setInt(1, request.chapterId());
 				stmt.setInt(2, request.assetId());
@@ -155,11 +155,14 @@ public class ToolRepository {
 		}
 	}
 
-	public void deleteTool(Integer toolID, List<Integer> allowedChapterIds) throws SQLException {
+	public void deleteTool(Integer toolID, List<Integer> allowedChapterIds, String modifiedBy) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
-			try (CallableStatement stmt = conn.prepareCall("call Delete_Tool(?)")) {
+			try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)");
+				CallableStatement stmt = conn.prepareCall("call Delete_Tool(?)")) {
 				AssetMutationGuard.requireAccess(conn, toolID, null, allowedChapterIds);
+				ps.setString(1, modifiedBy);
+				ps.execute();
 				stmt.setInt(1, toolID);
 				stmt.execute();
 				conn.commit();

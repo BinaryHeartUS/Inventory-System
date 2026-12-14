@@ -424,7 +424,7 @@ class DeviceControllerTest {
 		expect(context.pathParam("id")).andReturn("101");
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(List.of(new ChapterRole(1, "Admin")));
 		expect(chapters.getNationalChapterId()).andReturn(1);
-		expect(context.<String>attribute("username")).andReturn("admin");
+		expect(context.<String>attribute("accountName")).andReturn("admin");
 		service.deleteDevice(101, "admin", null);
 		expect(context.status(204)).andReturn(context);
 		replay(service, chapters, authorization, context);
@@ -467,7 +467,7 @@ class DeviceControllerTest {
 		expect(service.getDevice(101)).andReturn(device);
 		expect(chapters.getChapterIdByName(device.chapter())).andReturn(2);
 		chapters.requireActive(2);
-		expect(context.<String>attribute("username")).andReturn("inventory-admin");
+		expect(context.<String>attribute("accountName")).andReturn("inventory-admin");
 		service.deleteDevice(101, "inventory-admin", adminChapter == 1 ? null : List.of(2));
 		expect(context.status(204)).andReturn(context);
 		replay(service, chapters, authorization, context);
@@ -523,7 +523,7 @@ class DeviceControllerTest {
 		expect(context.pathParam("id")).andReturn("101");
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(List.of(new ChapterRole(1, "Admin")));
 		expect(chapters.getNationalChapterId()).andReturn(1);
-		expect(context.<String>attribute("username")).andReturn("admin");
+		expect(context.<String>attribute("accountName")).andReturn("admin");
 		service.deleteDevice(101, "admin", null);
 		expectLastCall().andThrow(new SQLException("foreign key violation", "23503"));
 		expectResult(context, 409, "Device cannot be deleted while parts are installed");
@@ -876,7 +876,7 @@ class DeviceControllerTest {
 		Context context = mock(Context.class);
 		expect(context.bodyAsClass(bodyType)).andReturn(request);
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(CHAPTER_ROLES);
-		expect(context.<String>attribute("username")).andReturn(username);
+		expect(context.<String>attribute("accountName")).andReturn(username);
 		return context;
 	}
 
