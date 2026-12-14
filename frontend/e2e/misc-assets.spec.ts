@@ -107,7 +107,10 @@ test("editor manages a National misc asset through donor, changelog, note, and t
   });
   expect(noteResponse.status()).toBe(200);
   const note = await noteResponse.json();
-  expect(note).toMatchObject({ assetId: 1401, text: "E2E inspected" });
+  expect(note).toMatchObject({ assetId: 1401, text: "E2E inspected", authorName: "E2E Editor" });
+  expect(
+    queryDatabase(`SELECT author_id || ',' || author_name FROM note WHERE id = ${note.id}`)
+  ).toBe("44,E2E Editor");
 
   const secondCreateResponse = await page.request.post("/api/misc", {
     headers,
@@ -120,8 +123,9 @@ test("editor manages a National misc asset through donor, changelog, note, and t
   });
   expect(wrongAssetUpdate.status()).toBe(500);
 
+  const adminHeaders = authorization(await authenticate(page));
   const noteUpdate = await page.request.put(`/api/assets/1401/notes/${note.id}`, {
-    headers,
+    headers: adminHeaders,
     data: { text: "E2E inspected and sorted" },
   });
   expect(noteUpdate.status()).toBe(201);
@@ -132,8 +136,12 @@ test("editor manages a National misc asset through donor, changelog, note, and t
       id: note.id,
       assetId: 1401,
       text: "E2E inspected and sorted",
+      authorName: "E2E Editor",
     }),
   ]);
+  expect(
+    queryDatabase(`SELECT author_id || ',' || author_name FROM note WHERE id = ${note.id}`)
+  ).toBe("44,E2E Editor");
 });
 
 test("viewer cannot create or update misc assets", async ({ page }) => {

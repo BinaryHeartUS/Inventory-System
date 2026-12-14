@@ -6,6 +6,7 @@ import static io.javalin.apibuilder.ApiBuilder.put;
 
 import com.google.inject.Inject;
 import io.javalin.http.Context;
+import io.javalin.http.UnauthorizedResponse;
 import io.javalin.openapi.*;
 import java.sql.SQLException;
 import java.util.List;
@@ -71,7 +72,12 @@ public class NoteController {
 		try {
 			int assetId = Integer.parseInt(ctx.pathParam("id"));
 			requireEditAccess(ctx, assetId);
-			NoteResponse res = service.addNote(assetId, body.text());
+			Integer authorId = ctx.attribute("accountId");
+			String authorName = ctx.attribute("accountName");
+			if (authorId == null || authorName == null || authorName.isBlank()) {
+				throw new UnauthorizedResponse("Missing account identity");
+			}
+			NoteResponse res = service.addNote(assetId, authorId, authorName, body.text());
 			ctx.status(200).json(res);
 		} catch (SQLException e) {
 			ctx.status(500).result("Database error: ".concat(e.getMessage()));
