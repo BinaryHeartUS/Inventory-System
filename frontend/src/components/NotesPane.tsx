@@ -12,7 +12,7 @@ function formatNoteDate(iso: string) {
 }
 
 function formatAuthor(note: Note) {
-  return note.authorName || "Unknown"; //check if null (and join w/space?)
+  return note.authorName || "Unknown";
 }
 
 export default function NotesPane({
