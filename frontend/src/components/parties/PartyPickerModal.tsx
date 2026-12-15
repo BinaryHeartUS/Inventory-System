@@ -269,12 +269,14 @@ function CreatePartyForm({
 export function PartyPickerModal({
   parties,
   loading,
+  purpose,
   onSelect,
   onCancel,
   onCreate,
 }: {
   parties: PartySummary[];
   loading: boolean;
+  purpose: "donor" | "recipient";
   onSelect: (party: PartySummary) => void;
   onCancel: () => void;
   onCreate: (
@@ -311,7 +313,9 @@ export function PartyPickerModal({
           <div className="px-6 py-5 border-b border-slate-100 shrink-0">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-slate-900">Select a Donor</h2>
+                <h2 className="text-base font-semibold text-slate-900">
+                  {purpose === "recipient" ? "Select a Recipient" : "Select a Donor"}
+                </h2>
                 <p className="text-xs text-slate-400 mt-0.5">
                   Pick an existing party or create a new one.
                 </p>

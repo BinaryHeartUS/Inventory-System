@@ -449,6 +449,7 @@ export function AddAssetModal({
         {/* Party picker — donor */}
         {partyPickerOpen && (
           <PartyPicker
+            purpose="donor"
             onSelect={(party) => {
               setSelectedParty(party);
               setPartyPickerOpen(false);
@@ -460,6 +461,7 @@ export function AddAssetModal({
         {/* Party picker — recipient */}
         {recipientPickerOpen && (
           <PartyPicker
+            purpose="recipient"
             onSelect={(party) => {
               setSelectedRecipient(party);
               setRecipientPickerOpen(false);

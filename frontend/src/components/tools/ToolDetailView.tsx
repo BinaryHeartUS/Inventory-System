@@ -93,7 +93,11 @@ export default function ToolDetailView({
         ))}
       {partyPickerOpen &&
         (content?.partyPicker ?? (
-          <PartyPickerModalContainer onSelect={onSelectParty} onCancel={onCancelPartyPicker} />
+          <PartyPickerModalContainer
+            purpose="donor"
+            onSelect={onSelectParty}
+            onCancel={onCancelPartyPicker}
+          />
         ))}
       <div className="space-y-5">
         {/* Breadcrumb + Add Asset */}

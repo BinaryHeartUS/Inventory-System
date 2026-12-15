@@ -7,6 +7,7 @@ import { changeFormControls } from "../../stories/interactions";
 const meta = {
   component: PartyPickerModal,
   args: {
+    purpose: "donor",
     parties: [person, organization],
     loading: false,
     onSelect: fn(),

@@ -4,9 +4,11 @@ import { getParties, createPerson, createOrg } from "../services/partyService";
 import { PartyPickerModal } from "../components/parties/PartyPickerModal";
 
 export function PartyPickerModalContainer({
+  purpose,
   onSelect,
   onCancel,
 }: {
+  purpose: "donor" | "recipient";
   onSelect: (party: PartySummary) => void;
   onCancel: () => void;
 }) {
@@ -45,6 +47,7 @@ export function PartyPickerModalContainer({
     <PartyPickerModal
       parties={parties}
       loading={loading}
+      purpose={purpose}
       onSelect={onSelect}
       onCancel={onCancel}
       onCreate={handleCreate}

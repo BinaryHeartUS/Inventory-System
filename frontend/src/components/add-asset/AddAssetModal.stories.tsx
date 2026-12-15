@@ -180,6 +180,7 @@ export const BulkWithDonor: Story = {
       target: { value: "2026-01-15" },
     });
     await userEvent.click(canvas.getByRole("button", { name: "Select donor (optional)" }));
+    await expect(canvas.getByRole("heading", { name: "Select a Donor" })).toBeVisible();
     await userEvent.click(canvas.getByText(person.name));
     await userEvent.click(canvas.getByTitle("Remove donor"));
     await userEvent.click(canvas.getByRole("button", { name: "Select donor (optional)" }));
@@ -216,9 +217,10 @@ export const DonatedRecipientManagement: Story = {
     await category(context);
     await chooseDevice(canvas, "Laptop");
     await userEvent.selectOptions(canvas.getByTestId("field-status"), "Donated");
-    await cancelPicker(canvas, "Select a Donor");
+    await cancelPicker(canvas, "Select a Recipient");
     await expect(canvas.getByRole("button", { name: "Add Asset" })).toBeDisabled();
     await userEvent.click(canvas.getByRole("button", { name: "Select recipient (required)" }));
+    await expect(canvas.getByRole("heading", { name: "Select a Recipient" })).toBeVisible();
     await userEvent.click(canvas.getByText(person.name));
     await expect(canvas.getByRole("button", { name: "Add Asset" })).toBeEnabled();
     await userEvent.click(canvas.getByTitle("Remove recipient"));
