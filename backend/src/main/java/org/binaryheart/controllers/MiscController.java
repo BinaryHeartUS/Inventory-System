@@ -155,7 +155,7 @@ public class MiscController {
 		}
 		try {
 			authorizationService.requireInventoryEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"));
-			int newId = service.insertMisc(request, ctx.attribute("username"));
+			int newId = service.insertMisc(request, ctx.attribute("accountName"));
 			ctx.status(201).json(new IdResponse(newId));
 		} catch (DuplicateKeyException e) {
 			ctx.status(409).result(e.getMessage());
@@ -196,7 +196,7 @@ public class MiscController {
 				return;
 			}
 			authorizationService.requireInventoryEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"));
-			service.updateMisc(request, ctx.attribute("username"));
+			service.updateMisc(request, ctx.attribute("accountName"));
 			ctx.status(204);
 		} catch (IllegalArgumentException e) {
 			ctx.status(400).result(e.getMessage());
@@ -222,7 +222,7 @@ public class MiscController {
 					description = "Misc asset not found")})
 	public void deleteMisc(Context ctx) {
 		try {
-			service.deleteMisc(positiveId(ctx));
+			service.deleteMisc(positiveId(ctx), ctx.attribute("accountName"));
 			ctx.status(204);
 		} catch (IllegalArgumentException e) {
 			ctx.status(400).result(e.getMessage());

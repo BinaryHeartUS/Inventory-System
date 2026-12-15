@@ -16,6 +16,10 @@ test("edits and saves a device", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Framework Laptop 13 E2E" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Framework Laptop 13 E2E" })).toBeVisible();
+  const entry = page.getByRole("row").filter({ hasText: "E2E Admin" }).first();
+  await expect(entry).toBeVisible();
+  await entry.getByRole("button", { name: "View more" }).click();
+  await expect(page.getByText("Change Details").locator("..")).toContainText("E2E Admin");
 });
 
 test("labels the recipient picker when marking a device donated", async ({ page }) => {
@@ -56,6 +60,7 @@ test("edits and saves a part", async ({ page }) => {
   await expect(page.getByText("32GB DDR5 SODIMM", { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText("32GB DDR5 SODIMM", { exact: true })).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: "E2E Admin" })).toBeVisible();
 });
 
 test("edits and saves a tool", async ({ page }) => {
@@ -69,6 +74,7 @@ test("edits and saves a tool", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Precision screwdriver set" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("heading", { name: "Precision screwdriver set" })).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: "E2E Admin" })).toBeVisible();
 });
 
 test("guards navigation while edits are unsaved", async ({ page }) => {

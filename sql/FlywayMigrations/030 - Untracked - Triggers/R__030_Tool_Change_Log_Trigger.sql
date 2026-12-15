@@ -24,7 +24,7 @@ BEGIN
             );
         END IF;
     ELSIF TG_OP = 'DELETE' THEN
-        INSERT INTO Part_Change_Log(Part_ID, Modified_By, Change_Type,
+        INSERT INTO Tool_Change_Log(Tool_ID, Modified_By, Change_Type,
             Old_Description)
         VALUES (OLD.ID, COALESCE(current_setting('app.current_username', true), current_user),
             'Delete', OLD.Description);

@@ -123,10 +123,10 @@ class MiscServiceTest {
 	@Test
 	void deleteMiscDelegates() throws Exception {
 		MiscRepository repository = mock(MiscRepository.class);
-		repository.deleteMisc(401);
+		repository.deleteMisc(401, "Test Person");
 		replay(repository);
 
-		new MiscService(repository).deleteMisc(401);
+		new MiscService(repository).deleteMisc(401, "Test Person");
 
 		verify(repository);
 	}
@@ -134,11 +134,11 @@ class MiscServiceTest {
 	@Test
 	void deleteMiscTranslatesMissingSqlState() throws Exception {
 		MiscRepository repository = mock(MiscRepository.class);
-		repository.deleteMisc(401);
+		repository.deleteMisc(401, "Test Person");
 		expectLastCall().andThrow(sql("02000"));
 		replay(repository);
 
-		assertThrows(MiscNotFoundException.class, () -> new MiscService(repository).deleteMisc(401));
+		assertThrows(MiscNotFoundException.class, () -> new MiscService(repository).deleteMisc(401, "Test Person"));
 
 		verify(repository);
 	}
@@ -147,11 +147,12 @@ class MiscServiceTest {
 	void deleteMiscPropagatesOtherSqlErrors() throws Exception {
 		MiscRepository repository = mock(MiscRepository.class);
 		SQLException failure = sql("08006");
-		repository.deleteMisc(401);
+		repository.deleteMisc(401, "Test Person");
 		expectLastCall().andThrow(failure);
 		replay(repository);
 
-		assertSame(failure, assertThrows(SQLException.class, () -> new MiscService(repository).deleteMisc(401)));
+		assertSame(failure,
+			assertThrows(SQLException.class, () -> new MiscService(repository).deleteMisc(401, "Test Person")));
 
 		verify(repository);
 	}

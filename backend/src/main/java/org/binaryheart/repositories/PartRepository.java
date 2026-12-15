@@ -166,13 +166,13 @@ public class PartRepository {
 		}
 	}
 
-	public void deletePart(Integer partId, String username, List<Integer> allowedChapterIds) throws SQLException {
+	public void deletePart(Integer partId, String modifiedBy, List<Integer> allowedChapterIds) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
 			try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)");
 				CallableStatement stmt = conn.prepareCall("call Delete_Part(?)")) {
 				AssetMutationGuard.requireAccess(conn, partId, null, allowedChapterIds);
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 				stmt.setInt(1, partId);
 				stmt.execute();
@@ -186,13 +186,13 @@ public class PartRepository {
 		}
 	}
 
-	public int insertPart(InsertPartRequest request, String username) throws SQLException {
+	public int insertPart(InsertPartRequest request, String modifiedBy) throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
 			try (PreparedStatement ps = conn.prepareStatement("SELECT set_config('app.current_username', ?, true)");
 				CallableStatement stmt = conn
 					.prepareCall("call Insert_Part(?, ?, ?, ?, ?, ?, ?, ?::Numeric::Money, ?)")) {
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 				stmt.registerOutParameter(6, java.sql.Types.INTEGER);
 				// required parameters
@@ -240,7 +240,7 @@ public class PartRepository {
 		}
 	}
 
-	public void updatePart(InsertPartRequest request, String username, List<Integer> allowedChapterIds)
+	public void updatePart(InsertPartRequest request, String modifiedBy, List<Integer> allowedChapterIds)
 		throws SQLException {
 		try (Connection conn = DatabaseConnectionService.getConnection()) {
 			conn.setAutoCommit(false);
@@ -248,7 +248,7 @@ public class PartRepository {
 				CallableStatement stmt = conn
 					.prepareCall("call Update_Part(?, ?, ?, ?, ?, ?, ?, ?::Numeric::Money, ?)")) {
 				AssetMutationGuard.requireAccess(conn, request.id(), request.chapterId(), allowedChapterIds);
-				ps.setString(1, username);
+				ps.setString(1, modifiedBy);
 				ps.execute();
 				// required parameters
 				stmt.setInt(1, request.chapterId());

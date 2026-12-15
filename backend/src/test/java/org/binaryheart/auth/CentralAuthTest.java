@@ -95,6 +95,7 @@ class CentralAuthTest {
 		CentralClaims claims = CentralClaims.from(verified);
 		assertEquals(42, claims.accountId());
 		assertEquals("person", claims.username());
+		assertEquals("Test Person", claims.name());
 		assertEquals("Chapter Admin", claims.role());
 		assertEquals(List.of(new ChapterRole(2, "Chapter Admin"), new ChapterRole(3, "Viewer")), claims.chapterRoles());
 	}
@@ -122,6 +123,12 @@ class CentralAuthTest {
 
 	@Test
 	void rejectsMalformedClaimsAndAccountsWithoutInventoryAccess() {
+		for (String name : List.of("", " ", "a".repeat(51))) {
+			assertThrows(IllegalArgumentException.class,
+				() -> CentralClaims.from(JWT.decode(sign(builder().withClaim("name", name)))));
+		}
+		assertThrows(IllegalArgumentException.class,
+			() -> CentralClaims.from(JWT.decode(sign(builder().withClaim("name", (String) null)))));
 		for (Object chapterId : List.of(1.5, 0, -1, "2", 4_294_967_298L)) {
 			var jwt = JWT.decode(sign(builder().withClaim("chapters",
 				List.of(Map.of("id", chapterId, "roles", List.of(), "app_roles", List.of("viewer"))))));
@@ -294,8 +301,8 @@ class CentralAuthTest {
 	private JWTCreator.Builder builder() {
 		return JWT.create().withHeader(Map.of("typ", "at+jwt")).withKeyId("test").withIssuer(config.issuer())
 			.withAudience("inventory").withClaim("client_id", "inventory").withSubject("42")
-			.withClaim("username", "person").withIssuedAt(Instant.now()).withExpiresAt(Instant.now().plusSeconds(3600))
-			.withClaim("chapters",
+			.withClaim("username", "person").withClaim("name", "Test Person").withIssuedAt(Instant.now())
+			.withExpiresAt(Instant.now().plusSeconds(3600)).withClaim("chapters",
 				List.of(Map.of("id", 2, "roles", List.of("chapter_admin"), "app_roles", List.of("editor")),
 					Map.of("id", 3, "roles", List.of(), "app_roles", List.of("viewer"))));
 	}

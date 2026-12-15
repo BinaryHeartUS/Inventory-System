@@ -87,10 +87,10 @@ public class DeviceService {
 		return repository.getDevice(id);
 	}
 
-	public void deleteDevice(int id, String username, List<Integer> allowedChapterIds)
+	public void deleteDevice(int id, String modifiedBy, List<Integer> allowedChapterIds)
 		throws DeviceNotFoundException, SQLException {
 		try {
-			repository.deleteDevice(id, username, allowedChapterIds);
+			repository.deleteDevice(id, modifiedBy, allowedChapterIds);
 		} catch (SQLException e) {
 			if ("02000".equals(e.getSQLState())) {
 				throw new DeviceNotFoundException("Could not find device with specified ID: " + id);
@@ -120,9 +120,10 @@ public class DeviceService {
 		return repository.getChapterInventorySummary(effectiveChapterIds);
 	}
 
-	public int insertDesktop(InsertDesktopRequest request, String username) throws DuplicateKeyException, SQLException {
+	public int insertDesktop(InsertDesktopRequest request, String modifiedBy)
+		throws DuplicateKeyException, SQLException {
 		try {
-			return repository.insertDesktop(request, username);
+			return repository.insertDesktop(request, modifiedBy);
 		} catch (SQLException e) {
 			if ("23505".equals(e.getSQLState())) {
 				throw new DuplicateKeyException("An asset with the same asset ID already exists: " + request.assetId());
@@ -132,9 +133,9 @@ public class DeviceService {
 		}
 	}
 
-	public int insertLaptop(InsertLaptopRequest request, String username) throws DuplicateKeyException, SQLException {
+	public int insertLaptop(InsertLaptopRequest request, String modifiedBy) throws DuplicateKeyException, SQLException {
 		try {
-			return repository.insertLaptop(request, username);
+			return repository.insertLaptop(request, modifiedBy);
 		} catch (SQLException e) {
 			if ("23505".equals(e.getSQLState())) {
 				throw new DuplicateKeyException("An asset with the same asset ID already exists: " + request.assetId());
@@ -144,9 +145,9 @@ public class DeviceService {
 		}
 	}
 
-	public int insertTablet(InsertTabletRequest request, String username) throws DuplicateKeyException, SQLException {
+	public int insertTablet(InsertTabletRequest request, String modifiedBy) throws DuplicateKeyException, SQLException {
 		try {
-			return repository.insertTablet(request, username);
+			return repository.insertTablet(request, modifiedBy);
 		} catch (SQLException e) {
 			if ("23505".equals(e.getSQLState())) {
 				throw new DuplicateKeyException("An asset with the same asset ID already exists: " + request.assetId());
@@ -156,14 +157,14 @@ public class DeviceService {
 		}
 	}
 
-	public List<Integer> insertBulkDevices(BulkInsertDevicesRequest request, String username) throws SQLException {
-		return repository.insertBulkDevices(request, username);
+	public List<Integer> insertBulkDevices(BulkInsertDevicesRequest request, String modifiedBy) throws SQLException {
+		return repository.insertBulkDevices(request, modifiedBy);
 	}
 
-	public void updateDesktop(InsertDesktopRequest request, String username, List<Integer> allowedChapterIds)
+	public void updateDesktop(InsertDesktopRequest request, String modifiedBy, List<Integer> allowedChapterIds)
 		throws DeviceNotFoundException, SQLException {
 		try {
-			repository.updateDesktop(request, username, allowedChapterIds);
+			repository.updateDesktop(request, modifiedBy, allowedChapterIds);
 		} catch (SQLException e) {
 			if ("02000".equals(e.getSQLState())) {
 				throw new DeviceNotFoundException("Could not find desktop with specified ID: " + request.assetId());
@@ -173,10 +174,10 @@ public class DeviceService {
 		}
 	}
 
-	public void updateLaptop(InsertLaptopRequest request, String username, List<Integer> allowedChapterIds)
+	public void updateLaptop(InsertLaptopRequest request, String modifiedBy, List<Integer> allowedChapterIds)
 		throws DeviceNotFoundException, SQLException {
 		try {
-			repository.updateLaptop(request, username, allowedChapterIds);
+			repository.updateLaptop(request, modifiedBy, allowedChapterIds);
 		} catch (SQLException e) {
 			if ("02000".equals(e.getSQLState())) {
 				throw new DeviceNotFoundException("Could not find laptop with specified ID: " + request.assetId());
@@ -186,10 +187,10 @@ public class DeviceService {
 		}
 	}
 
-	public void updateTablet(InsertTabletRequest request, String username, List<Integer> allowedChapterIds)
+	public void updateTablet(InsertTabletRequest request, String modifiedBy, List<Integer> allowedChapterIds)
 		throws DeviceNotFoundException, SQLException {
 		try {
-			repository.updateTablet(request, username, allowedChapterIds);
+			repository.updateTablet(request, modifiedBy, allowedChapterIds);
 		} catch (SQLException e) {
 			if ("02000".equals(e.getSQLState())) {
 				throw new DeviceNotFoundException("Could not find tablet with specified ID: " + request.assetId());

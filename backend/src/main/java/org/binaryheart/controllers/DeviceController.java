@@ -149,7 +149,7 @@ public class DeviceController {
 		try {
 			authorizationService.requireChapterEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"),
 				request.chapterId());
-			List<Integer> ids = service.insertBulkDevices(request, ctx.attribute("username"));
+			List<Integer> ids = service.insertBulkDevices(request, ctx.attribute("accountName"));
 			ctx.status(201).json(new IdsResponse(ids));
 		} catch (SQLException e) {
 			ctx.status(500).result("Database error: " + e.getMessage());
@@ -629,7 +629,7 @@ public class DeviceController {
 				.filter(role -> "Inventory Admin".equals(role.role())
 					|| ("Admin".equals(role.role()) && role.chapterId() == nationalId))
 				.map(ChapterRole::chapterId).distinct().toList();
-			service.deleteDevice(id, ctx.attribute("username"),
+			service.deleteDevice(id, ctx.attribute("accountName"),
 				deleteChapterIds.contains(nationalId) ? null : deleteChapterIds);
 			ctx.status(204);
 		} catch (NumberFormatException e) {
@@ -939,7 +939,7 @@ public class DeviceController {
 		try {
 			authorizationService.requireChapterEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"),
 				request.chapterId());
-			int newId = service.insertDesktop(request, ctx.attribute("username"));
+			int newId = service.insertDesktop(request, ctx.attribute("accountName"));
 			ctx.status(201).json(new IdResponse(newId));
 		} catch (DuplicateKeyException e) {
 			ctx.status(409).result(e.getMessage());
@@ -1034,7 +1034,7 @@ public class DeviceController {
 		try {
 			authorizationService.requireChapterEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"),
 				request.chapterId());
-			int newId = service.insertLaptop(request, ctx.attribute("username"));
+			int newId = service.insertLaptop(request, ctx.attribute("accountName"));
 			ctx.status(201).json(new IdResponse(newId));
 		} catch (DuplicateKeyException e) {
 			ctx.status(409).result(e.getMessage());
@@ -1120,7 +1120,7 @@ public class DeviceController {
 		try {
 			authorizationService.requireChapterEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"),
 				request.chapterId());
-			int newId = service.insertTablet(request, ctx.attribute("username"));
+			int newId = service.insertTablet(request, ctx.attribute("accountName"));
 			ctx.status(201).json(new IdResponse(newId));
 		} catch (DuplicateKeyException e) {
 			ctx.status(409).result(e.getMessage());
@@ -1207,7 +1207,7 @@ public class DeviceController {
 		try {
 			authorizationService.requireChapterEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"),
 				request.chapterId());
-			service.updateDesktop(request, ctx.attribute("username"),
+			service.updateDesktop(request, ctx.attribute("accountName"),
 				authorizationService.mutationChapterIds(ctx.attribute("chapterRoles"), false));
 			ctx.status(201).result("Desktop updated successfully");
 		} catch (DeviceNotFoundException e) {
@@ -1305,7 +1305,7 @@ public class DeviceController {
 		try {
 			authorizationService.requireChapterEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"),
 				request.chapterId());
-			service.updateLaptop(request, ctx.attribute("username"),
+			service.updateLaptop(request, ctx.attribute("accountName"),
 				authorizationService.mutationChapterIds(ctx.attribute("chapterRoles"), false));
 			ctx.status(200).result("Laptop updated successfully");
 		} catch (DeviceNotFoundException e) {
@@ -1394,7 +1394,7 @@ public class DeviceController {
 		try {
 			authorizationService.requireChapterEditAccess(ctx.<List<ChapterRole>>attribute("chapterRoles"),
 				request.chapterId());
-			service.updateTablet(request, ctx.attribute("username"),
+			service.updateTablet(request, ctx.attribute("accountName"),
 				authorizationService.mutationChapterIds(ctx.attribute("chapterRoles"), false));
 			ctx.status(200).result("Tablet updated successfully");
 		} catch (DeviceNotFoundException e) {

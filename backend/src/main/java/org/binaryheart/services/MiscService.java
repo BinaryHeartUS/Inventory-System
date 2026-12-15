@@ -27,9 +27,9 @@ public class MiscService {
 		return repository.getMisc(id);
 	}
 
-	public int insertMisc(InsertMiscRequest request, String username) throws SQLException, DuplicateKeyException {
+	public int insertMisc(InsertMiscRequest request, String modifiedBy) throws SQLException, DuplicateKeyException {
 		try {
-			return repository.insertMisc(request, username);
+			return repository.insertMisc(request, modifiedBy);
 		} catch (SQLException e) {
 			if ("23505".equals(e.getSQLState())) {
 				throw new DuplicateKeyException("An asset with identical ID already exists: " + request.assetId());
@@ -38,9 +38,9 @@ public class MiscService {
 		}
 	}
 
-	public void updateMisc(InsertMiscRequest request, String username) throws SQLException, MiscNotFoundException {
+	public void updateMisc(InsertMiscRequest request, String modifiedBy) throws SQLException, MiscNotFoundException {
 		try {
-			repository.updateMisc(request, username);
+			repository.updateMisc(request, modifiedBy);
 		} catch (SQLException e) {
 			if ("02000".equals(e.getSQLState())) {
 				throw new MiscNotFoundException("Could not find misc asset with specified ID: " + request.assetId());
@@ -49,9 +49,9 @@ public class MiscService {
 		}
 	}
 
-	public void deleteMisc(int id) throws SQLException, MiscNotFoundException {
+	public void deleteMisc(int id, String modifiedBy) throws SQLException, MiscNotFoundException {
 		try {
-			repository.deleteMisc(id);
+			repository.deleteMisc(id, modifiedBy);
 		} catch (SQLException e) {
 			if ("02000".equals(e.getSQLState())) {
 				throw new MiscNotFoundException("Could not find misc asset with specified ID: " + id);

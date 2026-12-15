@@ -10,11 +10,13 @@ import org.binaryheart.models.ChapterRole;
  * Adapt central claims to Inventory's existing chapter-scoped authorization
  * model.
  */
-public record CentralClaims(int accountId, String username, List<ChapterRole> chapterRoles, String role) {
+public record CentralClaims(int accountId, String username, String name, List<ChapterRole> chapterRoles, String role) {
 	public static CentralClaims from(DecodedJWT jwt) {
 		int id = Integer.parseInt(jwt.getSubject());
 		String username = jwt.getClaim("username").asString();
-		if (id <= 0 || username == null || username.isBlank()) {
+		String name = jwt.getClaim("name").asString();
+		if (id <= 0 || username == null || username.isBlank() || name == null || name.isBlank()
+			|| name.codePointCount(0, name.length()) > 50) {
 			throw new IllegalArgumentException("Invalid central identity");
 		}
 		JsonNode chapters = jwt.getClaim("chapters").as(JsonNode.class);
@@ -47,7 +49,7 @@ public record CentralClaims(int accountId, String username, List<ChapterRole> ch
 		}
 		String effective = assignments.stream().map(ChapterRole::role)
 			.min(java.util.Comparator.comparingInt(CentralClaims::priority)).orElseThrow();
-		return new CentralClaims(id, username, List.copyOf(assignments), effective);
+		return new CentralClaims(id, username, name, List.copyOf(assignments), effective);
 	}
 
 	private static List<String> strings(JsonNode roles) {

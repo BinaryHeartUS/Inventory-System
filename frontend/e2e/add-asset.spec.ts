@@ -111,7 +111,7 @@ test("bulk endpoint creates each supported device type with shared details", asy
       });
       expect(changelogResponse.status()).toBe(200);
       expect(await changelogResponse.json()).toEqual([
-        expect.objectContaining({ deviceID: id, changeType: "Insert" }),
+        expect.objectContaining({ deviceID: id, changeType: "Insert", modifiedBy: "E2E Admin" }),
       ]);
     }
   }

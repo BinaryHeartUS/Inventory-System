@@ -67,7 +67,7 @@ class MiscControllerTest {
 		expect(context.bodyAsClass(InsertMiscRequest.class)).andReturn(REQUEST);
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(EDITOR_ROLES);
 		authorization.requireInventoryEditAccess(EDITOR_ROLES);
-		expect(context.<String>attribute("username")).andReturn("user");
+		expect(context.<String>attribute("accountName")).andReturn("user");
 		expect(service.insertMisc(REQUEST, "user")).andReturn(401);
 		expectJson(context, 201, new IdResponse(401));
 		replay(service, authorization, context);
@@ -85,7 +85,7 @@ class MiscControllerTest {
 		expect(context.bodyAsClass(InsertMiscRequest.class)).andReturn(REQUEST);
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(EDITOR_ROLES);
 		authorization.requireInventoryEditAccess(EDITOR_ROLES);
-		expect(context.<String>attribute("username")).andReturn("user");
+		expect(context.<String>attribute("accountName")).andReturn("user");
 		expect(service.insertMisc(REQUEST, "user")).andThrow(new DuplicateKeyException("duplicate"));
 		expectResult(context, 409, "duplicate");
 		replay(service, authorization, context);
@@ -103,7 +103,7 @@ class MiscControllerTest {
 		expect(context.bodyAsClass(InsertMiscRequest.class)).andReturn(REQUEST);
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(EDITOR_ROLES);
 		authorization.requireInventoryEditAccess(EDITOR_ROLES);
-		expect(context.<String>attribute("username")).andReturn("user");
+		expect(context.<String>attribute("accountName")).andReturn("user");
 		expect(service.insertMisc(REQUEST, "user")).andThrow(new java.sql.SQLException("failure"));
 		expectResult(context, 500, "Database error: failure");
 		replay(service, authorization, context);
@@ -234,7 +234,7 @@ class MiscControllerTest {
 		expect(context.bodyAsClass(InsertMiscRequest.class)).andReturn(body);
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(EDITOR_ROLES);
 		authorization.requireInventoryEditAccess(EDITOR_ROLES);
-		expect(context.<String>attribute("username")).andReturn("user");
+		expect(context.<String>attribute("accountName")).andReturn("user");
 		service.updateMisc(expected, "user");
 		expectStatus(context, 204);
 		replay(service, authorization, context);
@@ -254,7 +254,7 @@ class MiscControllerTest {
 		expect(context.bodyAsClass(InsertMiscRequest.class)).andReturn(REQUEST);
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(EDITOR_ROLES);
 		authorization.requireInventoryEditAccess(EDITOR_ROLES);
-		expect(context.<String>attribute("username")).andReturn("user");
+		expect(context.<String>attribute("accountName")).andReturn("user");
 		service.updateMisc(expected, "user");
 		expectLastCall().andThrow(new MiscNotFoundException("missing"));
 		expectResult(context, 404, "missing");
@@ -275,7 +275,7 @@ class MiscControllerTest {
 		expect(context.bodyAsClass(InsertMiscRequest.class)).andReturn(REQUEST);
 		expect(context.<List<ChapterRole>>attribute("chapterRoles")).andReturn(EDITOR_ROLES);
 		authorization.requireInventoryEditAccess(EDITOR_ROLES);
-		expect(context.<String>attribute("username")).andReturn("user");
+		expect(context.<String>attribute("accountName")).andReturn("user");
 		service.updateMisc(expected, "user");
 		expectLastCall().andThrow(new java.sql.SQLException("failure"));
 		expectResult(context, 500, "Database error: failure");
@@ -292,7 +292,8 @@ class MiscControllerTest {
 		AuthorizationService authorization = mock(AuthorizationService.class);
 		Context context = mock(Context.class);
 		expect(context.pathParam("id")).andReturn("401");
-		service.deleteMisc(401);
+		expect(context.<String>attribute("accountName")).andReturn("Test Person");
+		service.deleteMisc(401, "Test Person");
 		expectStatus(context, 204);
 		replay(service, authorization, context);
 
@@ -307,7 +308,8 @@ class MiscControllerTest {
 		AuthorizationService authorization = mock(AuthorizationService.class);
 		Context context = mock(Context.class);
 		expect(context.pathParam("id")).andReturn("401");
-		service.deleteMisc(401);
+		expect(context.<String>attribute("accountName")).andReturn("Test Person");
+		service.deleteMisc(401, "Test Person");
 		expectLastCall().andThrow(new MiscNotFoundException("missing"));
 		expectResult(context, 404, "missing");
 		replay(service, authorization, context);
@@ -323,7 +325,8 @@ class MiscControllerTest {
 		AuthorizationService authorization = mock(AuthorizationService.class);
 		Context context = mock(Context.class);
 		expect(context.pathParam("id")).andReturn("401");
-		service.deleteMisc(401);
+		expect(context.<String>attribute("accountName")).andReturn("Test Person");
+		service.deleteMisc(401, "Test Person");
 		expectLastCall().andThrow(new java.sql.SQLException("failure"));
 		expectResult(context, 500, "Database error: failure");
 		replay(service, authorization, context);
